@@ -42,3 +42,13 @@ Isso é opcional. Sem configurar, o app funciona normalmente usando apenas o `lo
 6. Pronto — o painel passa a ler e salvar o estado no Supabase automaticamente, e a cada ~10 minutos de uso grava um snapshot na tabela `historico`.
 
 **Sobre segurança:** as políticas de acesso (RLS) desse esquema liberam leitura e escrita para quem tiver a chave `anon` do projeto — que fica embutida no código do site, então qualquer pessoa que inspecionar o app consegue lê-la. Isso está no mesmo nível de proteção do login simples do app (não é uma autenticação real). Para um painel realmente privado, o próximo passo seria ativar o Supabase Auth e restringir as políticas ao seu usuário autenticado — se quiser isso, é só pedir.
+
+## Karaokê
+
+A aba **Karaokê** toca vídeos do YouTube com a letra sincronizada, ouve você pelo microfone e dá uma nota de 0 a 100, com ranking.
+
+- **Letras:** buscadas automaticamente no [LRCLIB](https://lrclib.net) (gratuito, sem chave). Se a música não estiver lá, dá para colar a letra manualmente, com ou sem tempos no formato LRC (`[00:12.50] verso`).
+- **Vídeo:** cole o link de qualquer vídeo do YouTube. Prefira versões karaokê (só instrumental). Alguns vídeos não permitem ser tocados fora do YouTube; o app avisa quando isso acontece.
+- **Nota:** ritmo (30%), afinação (50%) e estabilidade (20%). O YouTube não libera o áudio do vídeo, então a nota não compara com o cantor original: premia quem canta afinado e no tempo. O áudio do microfone é analisado só no navegador, nada é gravado ou enviado.
+- **Use fone de ouvido**, senão o microfone capta a música e a nota fica bagunçada.
+- **Ranking:** sem Supabase, fica salvo só no navegador. Para um ranking compartilhado entre aparelhos, rode [`supabase/karaoke.sql`](./supabase/karaoke.sql) no SQL Editor (já incluso no `schema.sql` para quem está configurando do zero).

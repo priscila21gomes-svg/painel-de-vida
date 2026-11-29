@@ -4,8 +4,9 @@ import {
   Wallet, Sparkles, Sun, Plus, Trash2, Check, ChevronLeft, ChevronRight,
   Loader2, Briefcase, Sparkle, Image as ImageIcon, AlertTriangle, Clock,
   Home as HomeIcon, X, ShoppingBag, Link as LinkIcon, MapPin, Menu,
-  Activity, Camera, Scale, Dumbbell, Flame
+  Activity, Camera, Scale, Dumbbell, Flame, Mic
 } from "lucide-react";
+import Karaoke from "./karaoke/Karaoke.jsx";
 import { LineChart, Line, XAxis, YAxis, Tooltip, ResponsiveContainer, CartesianGrid } from "recharts";
 
 // ---------- palette ----------
@@ -1892,6 +1893,7 @@ const ABAS = [
   { id: "desejos", label: "Desejos", icon: ShoppingBag, cor: C.rose },
   { id: "financeiro", label: "Financeiro", icon: Wallet, cor: C.ochre },
   { id: "pessoal", label: "Pessoal", icon: Sparkles, cor: C.slate },
+  { id: "karaoke", label: "Karaokê", icon: Mic, cor: C.rose },
 ];
 
 function TelaLogin({ onEntrar }) {
@@ -2031,6 +2033,7 @@ export default function PainelDaVida() {
     desejos: <ListaDesejos state={state} update={update} />,
     financeiro: <Financeiro state={state} update={update} setTab={setTab} />,
     pessoal: <Pessoal state={state} update={update} />,
+    karaoke: <Karaoke />,
   }[tab];
 
   return (
