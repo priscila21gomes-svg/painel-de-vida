@@ -13,7 +13,7 @@
 <link rel="preload" as="image" href="img/moldura-vertical.webp">
 <link rel="stylesheet" href="assets/site.css">
 <style>
-.head{text-align:center;padding:6px 16px 22px}
+.head{text-align:center;padding:6px 16px 60px}
 .head .script{font-size:clamp(54px,8vw,92px);margin-top:6px}
 
 .booth{max-width:1100px;margin:0 auto;padding:0 16px 40px;display:grid;justify-items:center;gap:26px}
@@ -21,11 +21,20 @@
 .booth::before{content:"";position:absolute;left:50%;top:0;width:min(900px,130%);height:min(76vh,860px);transform:translateX(-50%);z-index:-1;pointer-events:none;
   background:radial-gradient(closest-side,rgba(255,214,120,.38),rgba(255,214,120,.12) 55%,transparent);filter:blur(10px);animation:aura 6s ease-in-out infinite alternate}
 @keyframes aura{from{opacity:.7}to{opacity:1}}
-.stage{position:relative;overflow:hidden;user-select:none;-webkit-user-select:none;
-  -webkit-mask-image:linear-gradient(90deg,transparent,rgba(0,0,0,.55) 5%,#000 12%,#000 88%,rgba(0,0,0,.55) 95%,transparent),linear-gradient(180deg,transparent,#000 7%,#000 95%,transparent);
-  -webkit-mask-composite:source-in;mask-image:linear-gradient(90deg,transparent,rgba(0,0,0,.55) 5%,#000 12%,#000 88%,rgba(0,0,0,.55) 95%,transparent),linear-gradient(180deg,transparent,#000 7%,#000 95%,transparent);mask-composite:intersect}
-.stage.v{aspect-ratio:1024/1536;height:min(72vh,820px);max-width:100%}
-.stage.h{aspect-ratio:1536/1024;width:min(100%,980px);max-height:72vh}
+.stage{position:relative;overflow:hidden;user-select:none;-webkit-user-select:none;}
+.stage.v{aspect-ratio:1024/1536;height:min(66vh,780px);max-width:100%}
+.stage.h{aspect-ratio:1536/1024;width:100%;max-height:72vh}
+.gframe{position:relative;padding:12px;border-radius:18px;max-width:100%;
+  background:linear-gradient(135deg,#fff2c4 0%,#e3b65a 18%,#9a6a1e 32%,#f6dc93 48%,#b8862f 62%,#fff0bf 78%,#a8761f 100%);
+  box-shadow:0 0 0 2px #6b4710,0 0 0 5px rgba(255,236,170,.5),0 0 60px rgba(255,214,120,.35),0 40px 80px rgba(0,0,0,.6)}
+.gframe::before{content:"";position:absolute;inset:6px;border-radius:13px;border:1.5px solid rgba(90,55,10,.55);pointer-events:none}
+.gframe .stage{border-radius:6px;box-shadow:0 0 0 2px rgba(70,40,5,.6)}
+.gframe.h{width:min(100%,1004px)}
+.gframe .crown-top{position:absolute;left:50%;top:-50px;width:96px;height:75px;margin-left:-48px;z-index:7;
+  filter:drop-shadow(0 6px 10px rgba(0,0,0,.55)) drop-shadow(0 0 16px rgba(255,214,120,.45));animation:crownf 5s ease-in-out infinite}
+@keyframes crownf{50%{transform:translateY(-4px)}}
+.gframe .corner{position:absolute;width:16px;height:16px;transform:rotate(45deg);background:linear-gradient(135deg,#fff6d2,#c99a45);box-shadow:0 0 0 1px #6b4710;z-index:7}
+.gframe .c1{left:-8px;top:-8px}.gframe .c2{right:-8px;top:-8px}.gframe .c3{left:-8px;bottom:-8px}.gframe .c4{right:-8px;bottom:-8px}
 .hole{position:absolute;overflow:hidden;background:radial-gradient(ellipse at 50% 30%,#7d9a90 0%,#33524a 40%,#0f221d 100%);box-shadow:inset 0 0 40px rgba(0,0,0,.55)}
 .hole::after{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(115deg,transparent 30%,rgba(255,255,255,.16) 42%,transparent 52%);background-size:300% 100%;animation:sheen 7s ease-in-out infinite}
 .hole.live::after{display:none}
@@ -85,6 +94,8 @@ body.kiosk .stage.v{height:min(76vh,900px)}
 @media (max-width:640px){
   .stage.v{height:auto;width:100%}
   .stage.h{width:100%}
+  .gframe{padding:8px;width:100%}
+  .gframe .crown-top{width:76px;height:59px;margin-left:-38px;top:-40px}
   .dock{border-radius:22px}
   .shutter{width:76px;height:76px}
   .strip img{height:120px}
@@ -108,6 +119,20 @@ body.kiosk .stage.v{height:min(76vh,900px)}
   </div>
 
   <section class="booth">
+    <div class="gframe v" id="gframe">
+      <svg class="crown-top" viewBox="0 0 80 62" aria-hidden="true"><defs>
+        <linearGradient id="gc" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff6d2"/><stop offset=".3" stop-color="#f0c766"/><stop offset=".55" stop-color="#a8761f"/><stop offset=".8" stop-color="#f6dc93"/><stop offset="1" stop-color="#9a6a1e"/></linearGradient>
+        <radialGradient id="ruby" cx=".35" cy=".35" r=".7"><stop offset="0" stop-color="#ff8f8f"/><stop offset=".5" stop-color="#c3121c"/><stop offset="1" stop-color="#6e070c"/></radialGradient>
+        <radialGradient id="sapph" cx=".35" cy=".35" r=".7"><stop offset="0" stop-color="#9cc4ff"/><stop offset=".5" stop-color="#2452c4"/><stop offset="1" stop-color="#10275f"/></radialGradient>
+        <radialGradient id="pearl" cx=".35" cy=".35" r=".7"><stop offset="0" stop-color="#fff"/><stop offset=".7" stop-color="#f1e6cf"/><stop offset="1" stop-color="#bfa77c"/></radialGradient></defs>
+        <path d="M10 46 L7 19 L17 33 L24 11 L32 31 L40 5 L48 31 L56 11 L63 33 L73 19 L70 46 Z" fill="url(#gc)" stroke="#6b4710" stroke-width="1.2" stroke-linejoin="round"/>
+        <path d="M8 45 Q40 40 72 45 L72 55 Q40 50 8 55 Z" fill="url(#gc)" stroke="#6b4710" stroke-width="1.2"/>
+        <circle cx="7" cy="18" r="3.2" fill="url(#pearl)"/><circle cx="24" cy="10" r="3.2" fill="url(#pearl)"/><circle cx="56" cy="10" r="3.2" fill="url(#pearl)"/><circle cx="73" cy="18" r="3.2" fill="url(#pearl)"/><circle cx="40" cy="4.5" r="4" fill="url(#pearl)"/>
+        <path d="M40 22 l4 5 -4 5 -4-5Z" fill="url(#ruby)" stroke="#6b4710" stroke-width=".6"/>
+        <ellipse cx="40" cy="49.5" rx="5" ry="3.6" fill="url(#ruby)" stroke="#6b4710" stroke-width=".6"/>
+        <ellipse cx="24" cy="50" rx="3.4" ry="2.8" fill="url(#sapph)" stroke="#6b4710" stroke-width=".6"/><ellipse cx="56" cy="50" rx="3.4" ry="2.8" fill="url(#sapph)" stroke="#6b4710" stroke-width=".6"/>
+      </svg>
+      <span class="corner c1"></span><span class="corner c2"></span><span class="corner c3"></span><span class="corner c4"></span>
     <div class="stage v" id="stage">
       <div class="hole" id="hole">
         <video id="video" playsinline muted autoplay hidden></video>
@@ -121,6 +146,7 @@ body.kiosk .stage.v{height:min(76vh,900px)}
       <img class="frame" id="frame" src="img/moldura-vertical.webp" alt="Moldura do 1 Aninho da Cecília" draggable="false">
       <div class="count" id="count" aria-live="assertive"></div>
       <div class="flash" id="flash"></div>
+    </div>
     </div>
 
     <div class="dock">
@@ -200,7 +226,7 @@ body.kiosk .stage.v{height:min(76vh,900px)}
 
   function setFrame(k) {
     key = k; const f = FRAMES[k], h = f.hole;
-    stage.className = "stage " + k; $("#frame").src = f.src;
+    stage.className = "stage " + k; $("#gframe").className = "gframe " + k; $("#frame").src = f.src;
     Object.assign(hole.style, { left: h.x / f.w * 100 + "%", top: h.y / f.h * 100 + "%", width: (h.x2 - h.x) / f.w * 100 + "%", height: (h.y2 - h.y) / f.h * 100 + "%" });
     $$(".seg button").forEach(b => b.setAttribute("aria-pressed", b.dataset.frame === k));
   }
