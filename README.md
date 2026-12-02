@@ -51,7 +51,7 @@ Páginas estáticas em `public/cecilia/`, com fundo de floresta encantada desenh
 - `/cecilia/historia.html` — a história completa em cinco capítulos.
 - `/cecilia/espelho.html` — o photobooth: câmera com as molduras (em pé / deitada), temporizador, virar câmera, usar foto da galeria, baixar e compartilhar. As fotos ficam salvas só no aparelho de quem tirou. "Modo festa" deixa só o espelho em tela cheia (ideal para um tablet na festa).
 
-**Melhores momentos:** depois da festa, coloque as fotos em `public/cecilia/galeria/` e liste-as em `public/cecilia/galeria/fotos.json`:
+**Melhores momentos (carrossel):** enquanto não houver fotos, o carrossel mostra o retrato da Cecília e cartões "em breve". Depois da festa, coloque as fotos em `public/cecilia/galeria/` e liste-as em `public/cecilia/galeria/fotos.json` — elas passam a girar no carrossel:
 
 ```json
 [

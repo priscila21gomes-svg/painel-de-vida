@@ -27,7 +27,8 @@
 @keyframes breathe{from{transform:scale(1.02)}to{transform:scale(1.07) translateY(-1%)}}
 .portrait .inner::after{content:"";position:absolute;inset:0;background:linear-gradient(115deg,transparent 35%,rgba(255,255,255,.14) 45%,transparent 55%);background-size:250% 100%;animation:sheen 9s ease-in-out infinite}
 @keyframes sheen{0%,40%{background-position:130% 0}100%{background-position:-80% 0}}
-.crest{position:absolute;left:50%;top:-30px;transform:translateX(-50%);width:64px;height:64px;z-index:2;filter:drop-shadow(0 6px 10px rgba(0,0,0,.5))}
+.crest{position:absolute;left:50%;top:-52px;width:96px;height:75px;margin-left:-48px;z-index:2;filter:drop-shadow(0 6px 10px rgba(0,0,0,.55)) drop-shadow(0 0 16px rgba(255,214,120,.45));animation:crown 5s ease-in-out infinite}
+@keyframes crown{50%{transform:translateY(-4px)}}
 .plate{position:absolute;left:50%;bottom:-22px;transform:translateX(-50%);z-index:2;white-space:nowrap;padding:8px 26px;border-radius:999px;
   font-family:var(--caps);font-size:12px;letter-spacing:.3em;color:#3b2612;text-transform:uppercase;text-shadow:none;
   background:linear-gradient(180deg,#fff2c4,#e3b65a 45%,#b8862f);box-shadow:0 0 0 1px #6b4710,0 8px 20px rgba(0,0,0,.45)}
@@ -45,21 +46,27 @@
 /* ---------- melhores momentos ---------- */
 .sec-head .gold{font-family:var(--script);font-weight:400;font-size:clamp(58px,9vw,104px);line-height:1.1;margin:6px 0 0}
 .sec-head p{max-width:34em;margin:6px auto 0;color:var(--cream);font-style:italic}
-.album{margin-top:50px;columns:3 280px;column-gap:22px}
-.album figure{break-inside:avoid;margin:0 0 22px;position:relative;cursor:zoom-in;padding:8px;border-radius:6px;
-  background:linear-gradient(135deg,#fff2c4,#e3b65a 20%,#9a6a1e 40%,#f6dc93 60%,#b8862f 80%,#fff0bf);box-shadow:0 0 0 1px #6b4710,0 24px 50px rgba(0,0,0,.5)}
-.album img{width:100%;border-radius:2px}
-.album figcaption{position:absolute;left:8px;right:8px;bottom:8px;padding:40px 16px 14px;font-style:italic;font-size:18px;background:linear-gradient(transparent,rgba(3,9,6,.85))}
-.sealed{margin-top:50px;display:grid;grid-template-columns:1fr 1.15fr 1fr;gap:clamp(14px,3vw,34px);align-items:end;max-width:880px;margin-left:auto;margin-right:auto}
-.window{position:relative;aspect-ratio:3/4.4;padding:7px;border-radius:50% 50% 8px 8px/30% 30% 8px 8px;
-  background:linear-gradient(135deg,#fff2c4,#e3b65a 20%,#9a6a1e 40%,#f6dc93 60%,#b8862f 80%,#fff0bf);box-shadow:0 0 0 1px #6b4710,0 24px 50px rgba(0,0,0,.5)}
-.window .pane{position:relative;height:100%;border-radius:50% 50% 4px 4px/30% 30% 4px 4px;overflow:hidden;display:flex;align-items:center;justify-content:center;text-align:center;padding:18px;
-  background:radial-gradient(ellipse at 50% 35%,rgba(70,100,60,.55),rgba(8,22,12,.85));backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)}
-.window .pane::after{content:"";position:absolute;inset:0;background:linear-gradient(115deg,transparent 35%,rgba(255,255,255,.12) 45%,transparent 55%);background-size:250% 100%;animation:sheen 7s ease-in-out infinite}
-.window:nth-child(2){aspect-ratio:3/4.9}
-.window:nth-child(1) .pane::after{animation-delay:-2s}.window:nth-child(3) .pane::after{animation-delay:-4.5s}
-.window .script{font-size:clamp(26px,3.2vw,38px)}
-.window small{display:block;margin-top:10px;font-family:var(--caps);font-size:10px;letter-spacing:.3em;color:var(--gold-hi);text-transform:uppercase}
+.carousel{position:relative;margin-top:44px;width:100vw;left:50%;margin-left:-50vw;
+  -webkit-mask-image:linear-gradient(90deg,transparent,#000 7%,#000 93%,transparent);mask-image:linear-gradient(90deg,transparent,#000 7%,#000 93%,transparent)}
+.track{display:flex;align-items:center;gap:26px;overflow-x:auto;scrollbar-width:none;padding:24px 0 44px;cursor:grab;touch-action:pan-x pan-y}
+.track::-webkit-scrollbar{display:none}
+.track.drag{cursor:grabbing}
+.slide{flex:0 0 auto;height:clamp(250px,32vw,380px);margin:0;position:relative;padding:8px;border-radius:8px;
+  background:linear-gradient(135deg,#fff2c4,#e3b65a 20%,#9a6a1e 40%,#f6dc93 60%,#b8862f 80%,#fff0bf);box-shadow:0 0 0 1px #6b4710,0 20px 40px rgba(0,0,0,.5);
+  transition:transform .5s cubic-bezier(.2,.7,.2,1)}
+.slide:nth-child(odd){transform:rotate(-1.2deg)}.slide:nth-child(even){transform:rotate(1.2deg) translateY(10px)}
+.slide:hover{transform:rotate(0) scale(1.03)}
+.slide img{height:100%;width:auto;border-radius:3px;pointer-events:none;-webkit-user-drag:none;user-select:none}
+.slide.photo{cursor:zoom-in}
+.slide figcaption{position:absolute;left:8px;right:8px;bottom:8px;padding:34px 14px 12px;font-style:italic;font-size:17px;text-align:center;border-radius:0 0 3px 3px;background:linear-gradient(transparent,rgba(3,9,6,.85))}
+.slide.soon .pane{height:100%;aspect-ratio:3/4;border-radius:3px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;text-align:center;padding:20px;
+  background:radial-gradient(ellipse at 50% 35%,rgba(80,110,60,.8),rgba(8,22,12,.94))}
+.slide.soon svg{width:58px;height:45px}
+.slide.soon .script{font-size:clamp(26px,2.6vw,34px)}
+.slide.soon small{font-family:var(--caps);font-size:10px;letter-spacing:.3em;color:var(--gold-hi);text-transform:uppercase}
+.car-nav{display:flex;justify-content:center;gap:14px;margin-top:-14px}
+.car-nav button{width:46px;height:46px;border-radius:50%;border:1px solid var(--gold);background:rgba(8,20,15,.5);color:var(--gold-hi);font-size:20px;line-height:1;backdrop-filter:blur(4px);-webkit-backdrop-filter:blur(4px)}
+.car-nav button:hover{background:rgba(216,178,106,.2)}
 
 /* ---------- tirar foto ---------- */
 .cta{text-align:center}
@@ -84,22 +91,29 @@
   .hero .scroll{justify-self:center}
 }
 @media (max-width:560px){
-  .sealed{grid-template-columns:1fr}
-  .sealed .window:nth-child(1),.sealed .window:nth-child(3){display:none}
-  .sealed .window:nth-child(2){aspect-ratio:4/3.6;width:min(320px,100%);justify-self:center}
+  .track{gap:18px}
+  .slide{height:260px}
 }
 </style>
 </head>
 <body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
   <linearGradient id="gg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff2c4"/><stop offset=".45" stop-color="#e3b65a"/><stop offset="1" stop-color="#9a6a1e"/></linearGradient>
-  <symbol id="crest" viewBox="0 0 64 64">
-    <circle cx="32" cy="34" r="26" fill="url(#gg)" stroke="#6b4710" stroke-width="1.5"/>
-    <circle cx="32" cy="34" r="21" fill="#2a1508" opacity=".2"/>
-    <path d="M32 26c-5-5-15-4-15 8 0 10 8 18 15 15 7 3 15-5 15-15 0-12-10-13-15-8Z" fill="#b3121c"/>
-    <path d="M24 30c-2 4-2 9 0 13" stroke="#ff9a9a" stroke-width="2" fill="none" stroke-linecap="round" opacity=".6"/>
-    <path d="M32 26c0-4 1-7 4-9" stroke="#4a2c14" stroke-width="2" fill="none" stroke-linecap="round"/>
-    <path d="M35 21c4-5 11-4 12-1-5 4-10 4-12 1Z" fill="#4f7f2c"/>
+  <linearGradient id="gc" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff6d2"/><stop offset=".3" stop-color="#f0c766"/><stop offset=".55" stop-color="#a8761f"/><stop offset=".8" stop-color="#f6dc93"/><stop offset="1" stop-color="#9a6a1e"/></linearGradient>
+  <radialGradient id="ruby" cx=".35" cy=".35" r=".7"><stop offset="0" stop-color="#ff8f8f"/><stop offset=".5" stop-color="#c3121c"/><stop offset="1" stop-color="#6e070c"/></radialGradient>
+  <radialGradient id="sapph" cx=".35" cy=".35" r=".7"><stop offset="0" stop-color="#9cc4ff"/><stop offset=".5" stop-color="#2452c4"/><stop offset="1" stop-color="#10275f"/></radialGradient>
+  <radialGradient id="pearl" cx=".35" cy=".35" r=".7"><stop offset="0" stop-color="#fff"/><stop offset=".7" stop-color="#f1e6cf"/><stop offset="1" stop-color="#bfa77c"/></radialGradient>
+  <symbol id="crown" viewBox="0 0 80 62">
+    <path d="M10 46 L7 19 L17 33 L24 11 L32 31 L40 5 L48 31 L56 11 L63 33 L73 19 L70 46 Z" fill="url(#gc)" stroke="#6b4710" stroke-width="1.2" stroke-linejoin="round"/>
+    <path d="M14 42 L12 27 L18 36 M40 12 L36 30 M66 42 L68 27 L62 36" stroke="#fff3c8" stroke-width="1" fill="none" opacity=".55"/>
+    <path d="M8 45 Q40 40 72 45 L72 55 Q40 50 8 55 Z" fill="url(#gc)" stroke="#6b4710" stroke-width="1.2"/>
+    <circle cx="7" cy="18" r="3.2" fill="url(#pearl)"/><circle cx="24" cy="10" r="3.2" fill="url(#pearl)"/><circle cx="56" cy="10" r="3.2" fill="url(#pearl)"/><circle cx="73" cy="18" r="3.2" fill="url(#pearl)"/>
+    <circle cx="40" cy="4.5" r="4" fill="url(#pearl)"/>
+    <path d="M40 22 l4 5 -4 5 -4-5Z" fill="url(#ruby)" stroke="#6b4710" stroke-width=".6"/>
+    <ellipse cx="40" cy="49.5" rx="5" ry="3.6" fill="url(#ruby)" stroke="#6b4710" stroke-width=".6"/>
+    <ellipse cx="24" cy="50" rx="3.4" ry="2.8" fill="url(#sapph)" stroke="#6b4710" stroke-width=".6"/>
+    <ellipse cx="56" cy="50" rx="3.4" ry="2.8" fill="url(#sapph)" stroke="#6b4710" stroke-width=".6"/>
+    <circle cx="14" cy="50.5" r="1.6" fill="url(#pearl)"/><circle cx="32" cy="50" r="1.6" fill="url(#pearl)"/><circle cx="48" cy="50" r="1.6" fill="url(#pearl)"/><circle cx="66" cy="50.5" r="1.6" fill="url(#pearl)"/>
   </symbol>
   <symbol id="star" viewBox="0 0 20 20"><path d="M10 0 12 8 20 10 12 12 10 20 8 12 0 10 8 8Z" fill="currentColor"/></symbol>
 </defs></svg>
@@ -116,8 +130,8 @@
 
   <section class="hero" id="inicio">
     <div class="portrait reveal">
-      <svg class="crest" aria-hidden="true"><use href="#crest"/></svg>
-      <div class="gold-frame"><div class="inner"><img src="img/cecilia.webp" alt="Cecília, de vestido de princesa azul e amarelo com maçãs, sentada no bosque" width="450" height="700" fetchpriority="high"></div></div>
+      <svg class="crest" viewBox="0 0 80 62" aria-hidden="true"><use href="#crown"/></svg>
+      <div class="gold-frame"><div class="inner"><img src="img/cecilia.webp" alt="Cecília, de vestido de princesa azul e amarelo com maçãs, sentada no bosque" width="900" height="1400" fetchpriority="high"></div></div>
       <span class="plate">Princesa Cecília</span>
     </div>
 
@@ -185,24 +199,68 @@
 
   fetch("galeria/fotos.json", { cache: "no-cache" }).then(r => r.ok ? r.json() : []).catch(() => []).then(data => {
     list = (data || []).map(x => typeof x === "string" ? { src: "galeria/" + x } : { src: /^https?:/.test(x.src) ? x.src : "galeria/" + x.src, caption: x.legenda || x.caption });
-    const el = $("#album");
-    if (!list.length) {
-      el.innerHTML = `<div class="sealed reveal">
-        <div class="window"><div class="pane"></div></div>
-        <div class="window"><div class="pane"><div><p class="script gold">O álbum será aberto depois da festa</p><small>Volte em breve</small></div></div></div>
-        <div class="window"><div class="pane"></div></div></div>`;
-    } else {
-      const g = document.createElement("div"); g.className = "album";
-      list.forEach((it, i) => {
-        const f = document.createElement("figure"); f.className = "reveal"; f.tabIndex = 0;
-        const img = new Image(); img.loading = "lazy"; img.src = it.src; img.alt = it.caption || "Foto da festa"; f.appendChild(img);
-        if (it.caption) { const c = document.createElement("figcaption"); c.textContent = it.caption; f.appendChild(c); }
-        const open = () => { idx = i; show(); lb.showModal(); };
-        f.onclick = open; f.onkeydown = e => e.key === "Enter" && open();
-        g.appendChild(f);
-      });
-      el.appendChild(g);
+    // enquanto o álbum da festa não chega, o carrossel mostra o retrato e os momentos "em breve"
+    let items;
+    if (list.length) items = list.map((it, i) => ({ ...it, i }));
+    else {
+      list = [{ src: "img/cecilia.webp", caption: "A princesa Cecília" }];
+      items = [{ ...list[0], i: 0 }, ...["o parabéns", "a família reunida", "o bolo encantado", "os convidados do reino", "a primeira velinha"].map(t => ({ soon: t }))];
     }
+    const car = document.createElement("div"); car.className = "carousel reveal";
+    car.innerHTML = '<div class="track"></div>';
+    const track = car.querySelector(".track");
+    const crown = '<svg viewBox="0 0 80 62" aria-hidden="true"><use href="#crown"/></svg>';
+    const slide = it => {
+      const f = document.createElement("figure");
+      if (it.soon) {
+        f.className = "slide soon";
+        f.innerHTML = `<div class="pane">${crown}<p class="script gold">${it.soon}</p><small>Em breve</small></div>`;
+      } else {
+        f.className = "slide photo"; f.tabIndex = 0;
+        const img = new Image(); img.src = it.src; img.alt = it.caption || "Foto da festa"; img.draggable = false;
+        img.onload = measure; f.appendChild(img);
+        if (it.caption) { const c = document.createElement("figcaption"); c.textContent = it.caption; f.appendChild(c); }
+        const open = () => { if (moved) return; idx = it.i; show(); lb.showModal(); };
+        f.onclick = open; f.onkeydown = e => e.key === "Enter" && open();
+      }
+      return f;
+    };
+    const COPIES = 4;
+    for (let c = 0; c < COPIES; c++) items.forEach(it => track.appendChild(slide(it)));
+    $("#album").appendChild(car);
+    const nav = document.createElement("div"); nav.className = "car-nav";
+    nav.innerHTML = '<button type="button" aria-label="Anterior">‹</button><button type="button" aria-label="Próxima">›</button>';
+    $("#album").appendChild(nav);
+
+    // rolagem automática contínua, pausa ao passar o mouse, arrastar ou deslizar
+    let setW = 0, pos = 0, paused = false, resumeT, moved = false;
+    function measure() {
+      const k = track.children, n = items.length;
+      const w = k[n].offsetLeft - k[0].offsetLeft;
+      if (w && w !== setW) { const first = !setW; setW = w; if (first) { pos = setW; track.scrollLeft = pos; } }
+    }
+    const wrap = () => { if (pos >= setW * 2) pos -= setW; else if (pos < setW * .5) pos += setW; };
+    const pause = ms => { paused = true; clearTimeout(resumeT); if (ms) resumeT = setTimeout(() => { paused = false; pos = track.scrollLeft; }, ms); };
+    requestAnimationFrame(measure); addEventListener("resize", () => { setW = 0; measure(); });
+    let lastT = performance.now();
+    const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
+    (function tick(t) {
+      const dt = Math.min(50, t - lastT); lastT = t;
+      if (setW && !paused && !reduced && !lb.open) { pos += dt * .045; wrap(); track.scrollLeft = pos; }
+      requestAnimationFrame(tick);
+    })(lastT);
+    track.addEventListener("scroll", () => { if (paused && setW) { const p = track.scrollLeft; if (p >= setW * 2 || p < setW * .3) { pos = p; wrap(); track.scrollLeft = pos; } } }, { passive: true });
+    car.addEventListener("mouseenter", () => pause());
+    car.addEventListener("mouseleave", () => pause(600));
+    track.addEventListener("touchstart", () => pause(), { passive: true });
+    track.addEventListener("touchend", () => pause(2500), { passive: true });
+    // arrastar com o mouse
+    let dragX = null, startL = 0;
+    track.addEventListener("pointerdown", e => { if (e.pointerType !== "mouse") return; dragX = e.clientX; startL = track.scrollLeft; moved = false; track.classList.add("drag"); });
+    addEventListener("pointermove", e => { if (dragX === null) return; const d = e.clientX - dragX; if (Math.abs(d) > 4) moved = true; track.scrollLeft = startL - d; });
+    addEventListener("pointerup", () => { if (dragX === null) return; dragX = null; track.classList.remove("drag"); pos = track.scrollLeft; setTimeout(() => moved = false, 0); });
+    const step = dir => { pause(3000); const w = track.children[0].offsetWidth + 26; track.scrollBy({ left: dir * w, behavior: "smooth" }); };
+    nav.children[0].onclick = () => step(-1); nav.children[1].onclick = () => step(1);
     watch();
   });
 })();
