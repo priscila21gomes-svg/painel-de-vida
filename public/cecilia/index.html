@@ -5,85 +5,71 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Era uma vez · Cecília</title>
 <meta name="description" content="Era uma vez uma princesa que hoje faz 1 aninho. Bem-vindo ao bosque encantado da Cecília.">
-<meta name="theme-color" content="#08140f">
+<meta name="theme-color" content="#0b1a0e">
 <meta property="og:title" content="Era uma vez uma princesa que hoje faz 1 aninho">
 <meta property="og:description" content="Bem-vindo ao bosque encantado da Cecília.">
 <meta property="og:image" content="img/cecilia.webp">
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🍎</text></svg>">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;500&family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400;1,500&family=Pinyon+Script&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;500;600&family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400;1,500;1,600&family=Pinyon+Script&display=swap" rel="stylesheet">
+<link rel="preload" as="image" href="img/floresta.webp">
 <link rel="stylesheet" href="assets/site.css">
 <style>
 /* ---------- abertura ---------- */
-.hero{position:relative;min-height:calc(100svh - 80px);display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr);gap:clamp(30px,6vw,90px);align-items:center;
-  max-width:1180px;margin:0 auto;padding:10px clamp(16px,4vw,48px) 80px}
-.portrait{position:relative;justify-self:end;width:min(410px,100%);aspect-ratio:450/700}
-.portrait::before{content:"";position:absolute;inset:-18%;background:radial-gradient(closest-side,rgba(255,214,140,.32),transparent);filter:blur(10px)}
-.arch{position:absolute;inset:0;border-radius:50% 50% 10px 10px/34% 34% 10px 10px;overflow:hidden;
-  box-shadow:0 40px 80px rgba(0,0,0,.55),0 0 0 1px rgba(243,222,171,.5)}
-.arch img{width:100%;height:100%;object-fit:cover;object-position:50% 20%;animation:breathe 18s ease-in-out infinite alternate}
-@keyframes breathe{from{transform:scale(1.02)}to{transform:scale(1.08) translateY(-1%)}}
-.arch::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,transparent 60%,rgba(8,20,15,.55)),linear-gradient(115deg,transparent 35%,rgba(255,255,255,.12) 45%,transparent 55%);
-  background-size:100% 100%,250% 100%;animation:sheen 9s ease-in-out infinite}
-@keyframes sheen{0%,40%{background-position:0 0,130% 0}100%{background-position:0 0,-80% 0}}
-.portrait .line{position:absolute;inset:-14px;border:1px solid var(--line);border-radius:50% 50% 16px 16px/34% 34% 16px 16px;pointer-events:none}
-.portrait .line.l2{inset:-24px;opacity:.5}
-.portrait .apple{position:absolute;left:50%;bottom:-34px;width:30px;height:30px;transform:translateX(-50%);filter:drop-shadow(0 4px 10px rgba(0,0,0,.5))}
+.hero{position:relative;min-height:calc(100svh - 80px);display:grid;grid-template-columns:minmax(0,.85fr) minmax(0,1.15fr);gap:clamp(36px,6vw,90px);align-items:center;
+  max-width:1200px;margin:0 auto;padding:20px clamp(16px,4vw,48px) 90px}
+.portrait{position:relative;justify-self:end;width:min(390px,100%);aspect-ratio:450/700}
+.portrait::before{content:"";position:absolute;inset:-16%;background:radial-gradient(closest-side,rgba(255,220,130,.45),transparent);filter:blur(14px)}
+.portrait .gold-frame{position:absolute;inset:0}
+.portrait img{width:100%;height:100%;object-fit:cover;object-position:50% 20%;animation:breathe 18s ease-in-out infinite alternate}
+@keyframes breathe{from{transform:scale(1.02)}to{transform:scale(1.07) translateY(-1%)}}
+.portrait .inner::after{content:"";position:absolute;inset:0;background:linear-gradient(115deg,transparent 35%,rgba(255,255,255,.14) 45%,transparent 55%);background-size:250% 100%;animation:sheen 9s ease-in-out infinite}
+@keyframes sheen{0%,40%{background-position:130% 0}100%{background-position:-80% 0}}
+.crest{position:absolute;left:50%;top:-30px;transform:translateX(-50%);width:64px;height:64px;z-index:2;filter:drop-shadow(0 6px 10px rgba(0,0,0,.5))}
+.plate{position:absolute;left:50%;bottom:-22px;transform:translateX(-50%);z-index:2;white-space:nowrap;padding:8px 26px;border-radius:999px;
+  font-family:var(--caps);font-size:12px;letter-spacing:.3em;color:#3b2612;text-transform:uppercase;text-shadow:none;
+  background:linear-gradient(180deg,#fff2c4,#e3b65a 45%,#b8862f);box-shadow:0 0 0 1px #6b4710,0 8px 20px rgba(0,0,0,.45)}
 
-.hero-copy .script{font-size:clamp(58px,7.6vw,116px);white-space:nowrap;margin:14px 0 4px -4px}
-.hero-copy .title{font-size:clamp(36px,4.8vw,62px)}
-.hero-copy .rule{justify-content:flex-start;margin:30px 0}
-.hero-copy .rule::before{display:none}
-.hero-copy p.lede{font-size:clamp(19px,1.7vw,22px);color:var(--cream-soft);max-width:30em;margin:0 0 30px;font-style:italic}
-.scroll-cue{position:absolute;left:50%;bottom:22px;transform:translateX(-50%);display:flex;flex-direction:column;align-items:center;gap:10px;
-  font-family:var(--caps);font-size:10px;letter-spacing:.35em;color:var(--muted);text-decoration:none;text-transform:uppercase}
-.scroll-cue i{width:1px;height:44px;background:linear-gradient(var(--gold),transparent);animation:cue 2.4s ease-in-out infinite;transform-origin:top}
-@keyframes cue{0%{transform:scaleY(0)}50%{transform:scaleY(1)}100%{transform:scaleY(1);opacity:0}}
+.hero .scroll{max-width:600px;text-align:center}
+.hero .scroll .script{font-size:clamp(62px,7.4vw,108px);line-height:1.1;margin:10px 0 0;white-space:nowrap}
+.hero .scroll .title{font-size:clamp(32px,3.8vw,50px);color:#3b2612;line-height:1.12}
+.hero .scroll .title em{font-style:italic;color:#8f1218}
+.hero .scroll .rule{margin:24px auto}
+.hero .scroll p.lede{font-size:clamp(18.5px,1.6vw,21px);font-style:italic;color:#5a3d1c;margin:0 0 26px}
+.story-link{display:inline-flex;align-items:center;gap:10px;font-family:var(--caps);font-size:13px;letter-spacing:.2em;text-transform:uppercase;text-decoration:none;
+  color:#8f1218;padding:12px 4px;border-bottom:1px solid rgba(143,18,24,.35);transition:gap .3s,border-color .3s}
+.story-link:hover{gap:16px;border-color:#8f1218}
 
 /* ---------- melhores momentos ---------- */
-.sec-head .title{font-size:clamp(40px,6vw,72px)}
-.sec-head p{max-width:34em;margin:16px auto 0}
-.album{margin-top:56px;columns:3 280px;column-gap:20px}
-.album figure{break-inside:avoid;margin:0 0 20px;position:relative;cursor:zoom-in;border-radius:4px;overflow:hidden;
-  box-shadow:0 24px 50px rgba(0,0,0,.45)}
-.album figure::after{content:"";position:absolute;inset:8px;border:1px solid rgba(243,222,171,.45);pointer-events:none;transition:inset .4s}
-.album figure:hover::after{inset:12px}
-.album img{width:100%;transition:transform 1.2s cubic-bezier(.2,.7,.2,1)}
-.album figure:hover img{transform:scale(1.04)}
-.album figcaption{position:absolute;left:0;right:0;bottom:0;padding:40px 20px 18px;font-style:italic;font-size:18px;background:linear-gradient(transparent,rgba(3,9,6,.8))}
-.sealed{margin-top:56px;display:grid;grid-template-columns:1fr 1.15fr 1fr;gap:clamp(12px,3vw,36px);align-items:end;max-width:900px;margin-left:auto;margin-right:auto}
-.window{position:relative;aspect-ratio:3/4.4;border-radius:50% 50% 6px 6px/30% 30% 6px 6px;overflow:hidden;
-  background:linear-gradient(180deg,rgba(243,222,171,.10),rgba(8,20,15,.5));border:1px solid var(--line);
-  display:flex;align-items:center;justify-content:center;text-align:center;padding:20px;backdrop-filter:blur(3px);-webkit-backdrop-filter:blur(3px)}
-.window::after{content:"";position:absolute;inset:0;background:linear-gradient(115deg,transparent 35%,rgba(255,255,255,.08) 45%,transparent 55%);background-size:250% 100%;animation:sheen 7s ease-in-out infinite}
+.sec-head .gold{font-family:var(--script);font-weight:400;font-size:clamp(58px,9vw,104px);line-height:1.1;margin:6px 0 0}
+.sec-head p{max-width:34em;margin:6px auto 0;color:var(--cream);font-style:italic}
+.album{margin-top:50px;columns:3 280px;column-gap:22px}
+.album figure{break-inside:avoid;margin:0 0 22px;position:relative;cursor:zoom-in;padding:8px;border-radius:6px;
+  background:linear-gradient(135deg,#fff2c4,#e3b65a 20%,#9a6a1e 40%,#f6dc93 60%,#b8862f 80%,#fff0bf);box-shadow:0 0 0 1px #6b4710,0 24px 50px rgba(0,0,0,.5)}
+.album img{width:100%;border-radius:2px}
+.album figcaption{position:absolute;left:8px;right:8px;bottom:8px;padding:40px 16px 14px;font-style:italic;font-size:18px;background:linear-gradient(transparent,rgba(3,9,6,.85))}
+.sealed{margin-top:50px;display:grid;grid-template-columns:1fr 1.15fr 1fr;gap:clamp(14px,3vw,34px);align-items:end;max-width:880px;margin-left:auto;margin-right:auto}
+.window{position:relative;aspect-ratio:3/4.4;padding:7px;border-radius:50% 50% 8px 8px/30% 30% 8px 8px;
+  background:linear-gradient(135deg,#fff2c4,#e3b65a 20%,#9a6a1e 40%,#f6dc93 60%,#b8862f 80%,#fff0bf);box-shadow:0 0 0 1px #6b4710,0 24px 50px rgba(0,0,0,.5)}
+.window .pane{position:relative;height:100%;border-radius:50% 50% 4px 4px/30% 30% 4px 4px;overflow:hidden;display:flex;align-items:center;justify-content:center;text-align:center;padding:18px;
+  background:radial-gradient(ellipse at 50% 35%,rgba(70,100,60,.55),rgba(8,22,12,.85));backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)}
+.window .pane::after{content:"";position:absolute;inset:0;background:linear-gradient(115deg,transparent 35%,rgba(255,255,255,.12) 45%,transparent 55%);background-size:250% 100%;animation:sheen 7s ease-in-out infinite}
 .window:nth-child(2){aspect-ratio:3/4.9}
-.window:nth-child(1)::after{animation-delay:-2s}.window:nth-child(3)::after{animation-delay:-4.5s}
-.window .script{font-size:clamp(28px,3.4vw,40px)}
-.window small{display:block;margin-top:10px;font-family:var(--caps);font-size:10px;letter-spacing:.3em;color:var(--muted);text-transform:uppercase}
+.window:nth-child(1) .pane::after{animation-delay:-2s}.window:nth-child(3) .pane::after{animation-delay:-4.5s}
+.window .script{font-size:clamp(26px,3.2vw,38px)}
+.window small{display:block;margin-top:10px;font-family:var(--caps);font-size:10px;letter-spacing:.3em;color:var(--gold-hi);text-transform:uppercase}
 
-/* ---------- espelho mágico ---------- */
-.mirror-sec{display:grid;grid-template-columns:1.05fr .95fr;gap:clamp(30px,6vw,90px);align-items:center}
-.stack{position:relative;aspect-ratio:1/1.02;max-width:560px;width:100%;justify-self:center}
-.mframe{position:absolute;filter:drop-shadow(0 30px 50px rgba(0,0,0,.55))}
-.mframe img{width:100%;position:relative}
-.mframe .glass{position:absolute;overflow:hidden;
-  background:radial-gradient(ellipse at 50% 35%,#38527a 0%,#152338 60%,#0a1220 100%)}
-.mframe .glass::after{content:"";position:absolute;inset:0;background:linear-gradient(115deg,transparent 30%,rgba(255,255,255,.22) 42%,transparent 52%);background-size:300% 100%;animation:sheen 6s ease-in-out infinite}
-.mframe .glass span{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;text-align:center;font-family:var(--script);color:#dfe8ff;
-  text-shadow:0 0 20px rgba(160,200,255,.8);line-height:1.1;padding:0 10%}
-.mframe.h{width:74%;left:0;top:4%;transform:rotate(-6deg)}
-.mframe.h .glass{left:12.2%;top:14.4%;width:77.3%;height:65.2%}
-.mframe.h .glass span{font-size:clamp(18px,2.2vw,28px);opacity:.55}
-.mframe.v{width:50%;right:2%;bottom:0;transform:rotate(4deg)}
-.mframe.v .glass{left:17.1%;top:17.1%;width:73.5%;height:61.8%}
-.mframe.v .glass span{font-size:clamp(22px,2.8vw,36px)}
-.mirror-copy .script{font-size:clamp(44px,6vw,76px)}
-.mirror-copy .title{font-size:clamp(34px,4.4vw,56px);margin-top:10px}
-.mirror-copy p{color:var(--cream-soft);margin:22px 0 34px;max-width:28em}
-.steps{list-style:none;padding:0;margin:0 0 36px;display:grid;gap:14px}
-.steps li{display:flex;gap:16px;align-items:baseline;color:var(--cream-soft)}
-.steps b{font-family:var(--caps);font-weight:400;font-size:12px;letter-spacing:.2em;color:var(--gold);min-width:28px}
+/* ---------- tirar foto ---------- */
+.cta{text-align:center}
+.cta .gold{font-family:var(--script);font-weight:400;font-size:clamp(52px,8vw,96px);line-height:1.1;margin:8px 0 6px}
+.cta p{max-width:30em;margin:0 auto 34px;font-style:italic;color:var(--cream)}
+.btn-photo{display:inline-flex;align-items:center;gap:14px;padding:20px 44px;border-radius:999px;text-decoration:none;
+  font-family:var(--caps);font-weight:600;font-size:15px;letter-spacing:.24em;text-transform:uppercase;color:#2d1c08;text-shadow:none;
+  background:linear-gradient(180deg,#fff2c4 0%,#f0cf7f 35%,#c99a45 70%,#e8c47a 100%);
+  box-shadow:0 0 0 1px #6b4710,0 0 0 5px rgba(255,230,160,.25),0 0 40px rgba(255,214,120,.45),0 16px 30px rgba(0,0,0,.45);transition:transform .2s,box-shadow .3s}
+.btn-photo:hover{transform:translateY(-2px);box-shadow:0 0 0 1px #6b4710,0 0 0 7px rgba(255,230,160,.3),0 0 60px rgba(255,214,120,.6),0 20px 36px rgba(0,0,0,.45)}
+.btn-photo svg{width:22px;height:22px}
 
 #lb .inner{position:relative;padding:12px}
 #lb img{max-height:84vh;width:auto;margin:0 auto;border-radius:4px}
@@ -92,27 +78,28 @@
 #lb .prev{left:4px}#lb .next{right:4px}
 
 @media (max-width:900px){
-  .hero{grid-template-columns:1fr;text-align:center;padding-top:0;gap:56px;min-height:auto;padding-bottom:110px}
-  .portrait{justify-self:center;width:min(300px,74vw);margin-top:30px}
-  .hero-copy .rule{justify-content:center}
-  .hero-copy .rule::before{display:block}
-  .hero-copy p.lede{margin-left:auto;margin-right:auto}
-  .mirror-sec{grid-template-columns:1fr;text-align:center}
-  .mirror-copy p{margin-left:auto;margin-right:auto}
-  .steps{justify-items:center}
-  .stack{max-width:440px}
+  .hero{grid-template-columns:1fr;gap:70px;min-height:auto;padding-top:40px}
+  .portrait{justify-self:center;width:min(290px,72vw)}
+  .hero .scroll{justify-self:center}
 }
 @media (max-width:560px){
-  .sealed{grid-template-columns:1fr 1fr}
-  .sealed .window:nth-child(3){display:none}
-  .sealed .window:nth-child(2){grid-column:1/3;grid-row:1;aspect-ratio:4/3.4;border-radius:50% 50% 6px 6px/40% 40% 6px 6px}
-  .sealed .window:nth-child(1){display:none}
+  .sealed{grid-template-columns:1fr}
+  .sealed .window:nth-child(1),.sealed .window:nth-child(3){display:none}
+  .sealed .window:nth-child(2){aspect-ratio:4/3.6;width:min(320px,100%);justify-self:center}
 }
 </style>
 </head>
 <body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
-  <symbol id="apple" viewBox="0 0 64 64"><path d="M32 18C24 10 8 12 8 30c0 16 12 30 24 26 12 4 24-10 24-26 0-18-16-20-24-12Z" fill="#b3121c"/><path d="M18 22c-4 6-4 14-1 20" stroke="#ff8a8a" stroke-width="3" fill="none" stroke-linecap="round" opacity=".55"/><path d="M32 18c0-6 2-12 6-15" stroke="#4a2c14" stroke-width="3" fill="none" stroke-linecap="round"/><path d="M36 10c6-8 18-6 20-2-8 6-16 6-20 2Z" fill="#4f7f2c"/></symbol>
+  <linearGradient id="gg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff2c4"/><stop offset=".45" stop-color="#e3b65a"/><stop offset="1" stop-color="#9a6a1e"/></linearGradient>
+  <symbol id="crest" viewBox="0 0 64 64">
+    <circle cx="32" cy="34" r="26" fill="url(#gg)" stroke="#6b4710" stroke-width="1.5"/>
+    <circle cx="32" cy="34" r="21" fill="#2a1508" opacity=".2"/>
+    <path d="M32 26c-5-5-15-4-15 8 0 10 8 18 15 15 7 3 15-5 15-15 0-12-10-13-15-8Z" fill="#b3121c"/>
+    <path d="M24 30c-2 4-2 9 0 13" stroke="#ff9a9a" stroke-width="2" fill="none" stroke-linecap="round" opacity=".6"/>
+    <path d="M32 26c0-4 1-7 4-9" stroke="#4a2c14" stroke-width="2" fill="none" stroke-linecap="round"/>
+    <path d="M35 21c4-5 11-4 12-1-5 4-10 4-12 1Z" fill="#4f7f2c"/>
+  </symbol>
   <symbol id="star" viewBox="0 0 20 20"><path d="M10 0 12 8 20 10 12 12 10 20 8 12 0 10 8 8Z" fill="currentColor"/></symbol>
 </defs></svg>
 
@@ -122,60 +109,48 @@
     <nav aria-label="Seções">
       <a href="historia.html">A história</a>
       <a href="#momentos">Momentos</a>
-      <a href="espelho.html">Espelho mágico</a>
+      <a href="espelho.html">Tirar foto</a>
     </nav>
   </header>
 
   <section class="hero" id="inicio">
     <div class="portrait reveal">
-      <span class="line"></span><span class="line l2"></span>
-      <div class="arch"><img src="img/cecilia.webp" alt="Cecília, de vestido de princesa azul e amarelo com maçãs, sentada no bosque" width="450" height="700" fetchpriority="high"></div>
-      <svg class="apple" aria-hidden="true"><use href="#apple"/></svg>
+      <svg class="crest" aria-hidden="true"><use href="#crest"/></svg>
+      <div class="gold-frame"><div class="inner"><img src="img/cecilia.webp" alt="Cecília, de vestido de princesa azul e amarelo com maçãs, sentada no bosque" width="450" height="700" fetchpriority="high"></div></div>
+      <span class="plate">Princesa Cecília</span>
     </div>
-    <div class="hero-copy reveal">
+
+    <div class="scroll reveal">
       <p class="eyebrow">Um conto de fadas</p>
-      <p class="script">Era uma vez</p>
+      <p class="script gold-ink">Era uma vez</p>
       <h1 class="title">uma princesa que hoje<br>faz <em>1 aninho</em></h1>
       <div class="rule"><svg><use href="#star"/></svg></div>
       <p class="lede">Seu nome é Cecília. No bosque encantado, as macieiras floresceram, os passarinhos cantaram e todo o reino veio celebrar o seu primeiro ano.</p>
-      <a class="link" href="historia.html">Leia a história completa aqui <span class="arr">→</span></a>
+      <a class="story-link" href="historia.html">Leia a história completa aqui <span aria-hidden="true">→</span></a>
     </div>
-    <a class="scroll-cue" href="#momentos" aria-label="Ver os melhores momentos">Desça <i></i></a>
   </section>
 
   <section class="section wrap" id="momentos">
     <div class="sec-head center reveal">
       <p class="eyebrow">Álbum do reino</p>
-      <h2 class="title" style="margin-top:14px">Melhores <em>momentos</em></h2>
-      <div class="rule"><svg><use href="#star"/></svg></div>
-      <p class="muted">Pequenos pedaços de um dia encantado, guardados para sempre.</p>
+      <h2 class="gold">Melhores momentos</h2>
+      <p>Pequenos pedaços de um dia encantado, guardados para sempre.</p>
     </div>
     <div id="album"></div>
   </section>
 
-  <section class="section wrap" id="espelho">
-    <div class="mirror-sec">
-      <div class="stack reveal" aria-hidden="true">
-        <div class="mframe h"><div class="glass"><span>Espelho, espelho meu…</span></div><img src="img/moldura-horizontal.webp" alt="" width="1536" height="1024" loading="lazy"></div>
-        <div class="mframe v"><div class="glass"><span>Seu sorriso aqui</span></div><img src="img/moldura-vertical.webp" alt="" width="1024" height="1536" loading="lazy"></div>
-      </div>
-      <div class="mirror-copy reveal">
-        <p class="eyebrow">Photobooth encantado</p>
-        <p class="script" style="margin-top:12px">Espelho, espelho meu…</p>
-        <h2 class="title">Sua foto na moldura<br>da <em>princesa</em></h2>
-        <p>No dia da festa, abra o Espelho Mágico no celular, escolha a moldura e faça sua melhor pose. A foto sai pronta para guardar e compartilhar.</p>
-        <ol class="steps">
-          <li><b>I</b> Escolha a moldura em pé ou deitada</li>
-          <li><b>II</b> Sorria para o espelho</li>
-          <li><b>III</b> Baixe ou compartilhe a lembrança</li>
-        </ol>
-        <a class="btn solid" href="espelho.html">Abrir o Espelho Mágico</a>
-      </div>
-    </div>
+  <section class="section wrap cta reveal" id="foto">
+    <p class="eyebrow">Espelho Mágico</p>
+    <h2 class="gold">Espelho, espelho meu…</h2>
+    <p>Deixe a sua lembrança para a princesa: tire uma foto com a moldura encantada da festa.</p>
+    <a class="btn-photo" href="espelho.html">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg>
+      Tirar foto
+    </a>
   </section>
 
   <footer class="end">
-    <p class="script">Com amor, Cecília</p>
+    <p class="script gold">Com amor, Cecília</p>
     <p>…e viveram felizes para sempre.</p>
   </footer>
 </div>
@@ -194,8 +169,7 @@
 <script>
 (() => {
   const $ = s => document.querySelector(s);
-  // revelar ao rolar
-  const io = "IntersectionObserver" in window ? new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { e.target.classList.add("in"); io.unobserve(e.target); } }), { threshold: .15 }) : null;
+  const io = "IntersectionObserver" in window ? new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { e.target.classList.add("in"); io.unobserve(e.target); } }), { threshold: .12 }) : null;
   const watch = () => document.querySelectorAll(".reveal:not(.in)").forEach(el => io ? io.observe(el) : el.classList.add("in"));
   watch();
 
@@ -213,9 +187,9 @@
     const el = $("#album");
     if (!list.length) {
       el.innerHTML = `<div class="sealed reveal">
-        <div class="window"></div>
-        <div class="window"><div><p class="script">O álbum será aberto depois da festa</p><small>Volte em breve</small></div></div>
-        <div class="window"></div></div>`;
+        <div class="window"><div class="pane"></div></div>
+        <div class="window"><div class="pane"><div><p class="script gold">O álbum será aberto depois da festa</p><small>Volte em breve</small></div></div></div>
+        <div class="window"><div class="pane"></div></div></div>`;
     } else {
       const g = document.createElement("div"); g.className = "album";
       list.forEach((it, i) => {

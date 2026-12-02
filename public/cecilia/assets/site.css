@@ -20,16 +20,17 @@ button{font:inherit;color:inherit;cursor:pointer}
 
 /* ---------- floresta (assets/forest.js) ---------- */
 .forest{position:fixed;inset:0;z-index:0;pointer-events:none;overflow:hidden}
-.forest canvas{position:absolute;left:0;top:0;display:block}
-.f-back{will-change:transform}
-.f-rays{filter:blur(10px);mix-blend-mode:screen;animation:rays 11s ease-in-out infinite alternate;transform-origin:62% 0}
-@keyframes rays{from{opacity:.65;transform:rotate(-1.2deg)}to{opacity:1;transform:rotate(1.2deg)}}
+.f-img{position:absolute;inset:-4% 0 -160px 0;background:#0b1a0e url(../img/floresta.webp) center 38%/cover no-repeat;will-change:transform}
+.f-glow{position:absolute;inset:0;background:radial-gradient(60% 45% at 52% 42%,rgba(255,236,150,.16),transparent 70%);mix-blend-mode:screen;animation:breath 9s ease-in-out infinite alternate}
+@keyframes breath{from{opacity:.5}to{opacity:1}}
+.f-fx{position:fixed;left:0;top:0;z-index:15;pointer-events:none}
+@media (min-width:900px){.f-img{filter:blur(1.2px) saturate(1.05);inset:-4% -1% -160px -1%}}
 .f-fog{position:absolute;left:-50%;width:200%;height:46%;bottom:-6%;opacity:.55;
   background:radial-gradient(40% 60% at 25% 70%,rgba(170,200,180,.20),transparent 70%),radial-gradient(35% 50% at 70% 75%,rgba(170,200,180,.16),transparent 70%);
   animation:fog 60s linear infinite alternate}
 .f-fog-2{bottom:10%;height:30%;opacity:.35;animation-duration:85s;animation-direction:alternate-reverse}
 @keyframes fog{from{transform:translateX(-8%)}to{transform:translateX(8%)}}
-.f-vignette{position:absolute;inset:0;background:radial-gradient(110% 85% at 50% 30%,transparent 35%,rgba(2,8,5,.82) 100%),linear-gradient(180deg,rgba(2,8,5,.15),transparent 30%,transparent 60%,rgba(2,8,5,.5))}
+.f-vignette{position:absolute;inset:0;background:radial-gradient(120% 90% at 50% 40%,transparent 40%,rgba(2,10,4,.7) 100%),linear-gradient(180deg,rgba(2,10,4,.35),transparent 25%,transparent 70%,rgba(2,10,4,.45))}
 .f-birds{position:fixed;inset:0;z-index:20;pointer-events:none;overflow:hidden}
 .f-bird{position:absolute;left:0;top:0;filter:drop-shadow(0 6px 8px rgba(0,0,0,.35))}
 .f-bird.far{filter:blur(.7px);opacity:.75}
@@ -95,7 +96,35 @@ footer.end .script{font-size:44px;margin-bottom:6px}
   .topbar .mark{display:none}
 }
 @media (prefers-reduced-motion:reduce){
-  .f-rays,.f-fog,.f-bird,.f-bird *{animation:none!important}
+  .f-glow,.f-fog,.f-bird,.f-bird *{animation:none!important}
   .f-birds{display:none}
   .reveal{opacity:1;transform:none;transition:none}
 }
+
+/* ---------- letras douradas ---------- */
+.gold{background:linear-gradient(180deg,#fff4cf 0%,#f3d58a 35%,#d4a44a 55%,#f6e2a6 75%,#b9862f 100%);-webkit-background-clip:text;background-clip:text;color:transparent;
+  filter:drop-shadow(0 2px 1px rgba(60,35,5,.55)) drop-shadow(0 0 18px rgba(255,214,120,.35));text-shadow:none}
+.gold-ink{background:linear-gradient(180deg,#c9932f,#8a5a12 60%,#b07a22);-webkit-background-clip:text;background-clip:text;color:transparent;text-shadow:none}
+
+/* ---------- pergaminho ---------- */
+.scroll{position:relative;color:#3b2612;text-shadow:none;padding:clamp(48px,6vw,70px) clamp(26px,5vw,60px);
+  background:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.8' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .45 0 0 0 0 .3 0 0 0 0 .12 0 0 0 .18 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E"),
+    radial-gradient(120% 80% at 50% 50%,#fbf1d4 0%,#f2e0b0 55%,#dcbf82 100%);
+  border-radius:6px;box-shadow:inset 0 0 50px rgba(120,80,25,.45),inset 0 0 6px rgba(120,80,25,.5),0 30px 60px rgba(0,0,0,.5)}
+.scroll::before,.scroll::after{content:"";position:absolute;left:-14px;right:-14px;height:28px;border-radius:14px;
+  background:linear-gradient(180deg,#f7e8c0 0%,#e2c58a 35%,#b38a45 70%,#e6cd95 100%);box-shadow:0 8px 16px rgba(0,0,0,.35),inset 0 -3px 6px rgba(90,55,15,.35)}
+.scroll::before{top:-14px}.scroll::after{bottom:-14px}
+.scroll .eyebrow{color:#9a6a22}
+.scroll .rule{color:#a8761f}
+.scroll .rule::before,.scroll .rule::after{background:linear-gradient(90deg,transparent,#a8761f)}
+.scroll .ink-red{color:#8f1218}
+
+/* ---------- moldura dourada ---------- */
+.gold-frame{position:relative;padding:12px;border-radius:50% 50% 14px 14px/32% 32% 14px 14px;
+  background:linear-gradient(135deg,#fff2c4 0%,#e3b65a 18%,#9a6a1e 32%,#f6dc93 48%,#b8862f 62%,#fff0bf 78%,#a8761f 100%);
+  box-shadow:0 0 0 2px #6b4710,0 0 0 4px rgba(255,236,170,.55),0 0 50px rgba(255,214,120,.35),0 40px 80px rgba(0,0,0,.6)}
+.gold-frame::before{content:"";position:absolute;inset:6px;border-radius:inherit;border:1.5px solid rgba(90,55,10,.55);pointer-events:none}
+.gold-frame .inner{position:relative;width:100%;height:100%;border-radius:50% 50% 6px 6px/32% 32% 6px 6px;overflow:hidden;box-shadow:inset 0 0 0 2px rgba(70,40,5,.6),inset 0 0 30px rgba(0,0,0,.5)}
+.page>header .mark,.page>header nav a,.opening .eyebrow,.sec-head .eyebrow,.cta .eyebrow,.head .eyebrow{color:#ffeebd;text-shadow:0 0 10px rgba(0,0,0,.95),0 0 22px rgba(0,0,0,.7)}
+@media (max-width:560px){.hero .scroll{margin:0 10px}}

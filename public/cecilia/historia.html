@@ -15,19 +15,17 @@
 .opening .eyebrow{line-height:2}
 .opening{text-align:center;padding:clamp(50px,10vw,120px) 16px clamp(30px,6vw,60px)}
 .opening .script{font-size:clamp(58px,13vw,170px);white-space:nowrap;line-height:1.15}
-.opening .title{font-size:clamp(22px,2.6vw,30px);font-style:italic;color:var(--cream-soft);margin-top:10px}
+.opening .title{font-size:clamp(22px,2.6vw,30px);font-style:italic;color:var(--cream);margin-top:10px}
 .book{max-width:720px;margin:0 auto;padding:0 16px 60px}
-.chapter{position:relative;padding:clamp(40px,7vw,70px) clamp(24px,6vw,64px);margin:0 0 34px;border-radius:4px;
-  background:linear-gradient(180deg,rgba(8,20,15,.72),rgba(8,20,15,.55));border:1px solid var(--line);
-  backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);box-shadow:0 30px 60px rgba(0,0,0,.35)}
-.chapter::before{content:"";position:absolute;inset:8px;border:1px solid rgba(216,178,106,.14);pointer-events:none}
-.chapter .num{font-family:var(--caps);font-size:12px;letter-spacing:.4em;color:var(--gold);text-align:center;margin:0}
-.chapter h2{font-family:var(--serif);font-weight:500;font-style:italic;font-size:clamp(30px,4.2vw,42px);line-height:1.15;text-align:center;margin:12px 0 0;color:var(--gold-hi)}
+.chapter{margin:0 0 64px}
+.chapter.scroll{padding:clamp(48px,7vw,70px) clamp(24px,6vw,64px)}
+.chapter .num{font-family:var(--caps);font-size:12px;letter-spacing:.4em;color:#9a6a22;text-align:center;margin:0}
+.chapter h2{font-family:var(--serif);font-weight:600;font-style:italic;font-size:clamp(30px,4.2vw,42px);line-height:1.15;text-align:center;margin:12px 0 0;color:#8f1218}
 .chapter .rule{margin:22px auto 26px}
-.chapter p{margin:0 0 1em;font-size:clamp(19px,1.7vw,22px);line-height:1.75;color:var(--cream)}
+.chapter p{margin:0 0 1em;font-size:clamp(19px,1.7vw,22px);line-height:1.75;color:#3b2612}
 .chapter p:last-child{margin-bottom:0}
-.chapter .drop::first-letter{float:left;font-family:var(--script);font-size:5.2em;line-height:.8;padding:.06em .14em 0 0;color:var(--gold-hi)}
-.chapter em{color:var(--gold-hi)}
+.chapter .drop::first-letter{float:left;font-family:var(--script);font-size:5.2em;line-height:.8;padding:.06em .14em 0 0;color:#a8761f;text-shadow:1px 1px 0 rgba(90,55,10,.3)}
+.chapter em{color:#8f1218}
 .ending{text-align:center;padding:30px 16px 20px}
 .ending .script{font-size:clamp(48px,8vw,92px)}
 .ending p{max-width:30em;margin:20px auto 36px;color:var(--cream-soft);font-style:italic}
@@ -44,18 +42,18 @@
     <nav aria-label="Seções">
       <a href="./">Início</a>
       <a href="historia.html" aria-current="page">A história</a>
-      <a href="espelho.html">Espelho mágico</a>
+      <a href="espelho.html">Tirar foto</a>
     </nav>
   </header>
 
   <section class="opening reveal">
     <p class="eyebrow">Um conto de fadas em cinco capítulos</p>
-    <h1 class="script" style="margin-top:12px">Era uma vez…</h1>
+    <h1 class="script gold" style="margin-top:12px">Era uma vez…</h1>
     <p class="title">a princesa Cecília e o seu primeiro ano no bosque encantado</p>
   </section>
 
   <main class="book">
-    <article class="chapter reveal">
+    <article class="chapter scroll reveal">
       <p class="num">Capítulo I</p>
       <h2>Uma princesa chegou ao reino</h2>
       <div class="rule"><svg><use href="#star"/></svg></div>
@@ -63,7 +61,7 @@
       <p>No dia em que ela nasceu, os sinos do castelo tocaram sozinhos, a luz atravessou as árvores mais altas, e todas as macieiras do bosque floresceram de uma só vez, como se a floresta inteira quisesse dizer: <em>seja bem-vinda</em>.</p>
     </article>
 
-    <article class="chapter reveal">
+    <article class="chapter scroll reveal">
       <p class="num">Capítulo II</p>
       <h2>Os passarinhos espalharam a notícia</h2>
       <div class="rule"><svg><use href="#star"/></svg></div>
@@ -71,7 +69,7 @@
       <p>Cantavam tão bonito que o vento parou para ouvir, e o sol resolveu ficar um pouquinho mais no céu naquele dia.</p>
     </article>
 
-    <article class="chapter reveal">
+    <article class="chapter scroll reveal">
       <p class="num">Capítulo III</p>
       <h2>Os amigos do bosque</h2>
       <div class="rule"><svg><use href="#star"/></svg></div>
@@ -79,7 +77,7 @@
       <p>Cada sorriso dela deixava a floresta um pouquinho mais iluminada, e os vaga-lumes passaram a acender mais cedo só para vê-la brincar.</p>
     </article>
 
-    <article class="chapter reveal">
+    <article class="chapter scroll reveal">
       <p class="num">Capítulo IV</p>
       <h2>As estações passaram</h2>
       <div class="rule"><svg><use href="#star"/></svg></div>
@@ -87,7 +85,7 @@
       <p>E, sem fazer esforço nenhum, conquistou o coração de todo mundo que teve a sorte de conhecê-la.</p>
     </article>
 
-    <article class="chapter reveal">
+    <article class="chapter scroll reveal">
       <p class="num">Capítulo V</p>
       <h2>O grande banquete</h2>
       <div class="rule"><svg><use href="#star"/></svg></div>
@@ -97,15 +95,15 @@
   </main>
 
   <section class="ending reveal">
-    <p class="script">…e viveram felizes para sempre</p>
+    <p class="script gold">…e viveram felizes para sempre</p>
     <p>Você também faz parte desta história. Pare em frente ao Espelho Mágico e deixe uma lembrança para a princesa guardar.</p>
     <div class="actions">
-      <a class="btn solid" href="espelho.html">Abrir o Espelho Mágico</a>
+      <a class="btn solid" href="espelho.html">Tirar foto</a>
       <a class="btn" href="./#momentos">Ver os melhores momentos</a>
     </div>
   </section>
 
-  <footer class="end"><p class="script">Com amor, Cecília</p></footer>
+  <footer class="end"><p class="script gold">Com amor, Cecília</p></footer>
 </div>
 <script src="assets/forest.js" defer></script>
 <script>
