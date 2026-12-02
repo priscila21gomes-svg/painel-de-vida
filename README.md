@@ -42,3 +42,21 @@ Isso é opcional. Sem configurar, o app funciona normalmente usando apenas o `lo
 6. Pronto — o painel passa a ler e salvar o estado no Supabase automaticamente, e a cada ~10 minutos de uso grava um snapshot na tabela `historico`.
 
 **Sobre segurança:** as políticas de acesso (RLS) desse esquema liberam leitura e escrita para quem tiver a chave `anon` do projeto — que fica embutida no código do site, então qualquer pessoa que inspecionar o app consegue lê-la. Isso está no mesmo nível de proteção do login simples do app (não é uma autenticação real). Para um painel realmente privado, o próximo passo seria ativar o Supabase Auth e restringir as políticas ao seu usuário autenticado — se quiser isso, é só pedir.
+
+## Photobooth "1 Aninho da Cecília" (`/cecilia/`)
+
+Página estática em `public/cecilia/` — fica em `https://<seu-site>.vercel.app/cecilia/`.
+
+- **Era uma vez:** a historinha da princesa, em capítulos.
+- **Espelho Mágico:** câmera com as molduras (em pé / deitada), temporizador, virar câmera, opção de usar foto da galeria do celular, baixar e compartilhar. As fotos ficam salvas só no aparelho de quem tirou (aba "Minhas fotos").
+- **Modo festa:** botão que deixa só o espelho em tela cheia — ideal para um tablet/totem na festa.
+- **Melhores momentos:** depois da festa, coloque as fotos em `public/cecilia/galeria/` e liste-as em `public/cecilia/galeria/fotos.json`:
+
+```json
+[
+  { "src": "bolo.jpg", "legenda": "Hora do parabéns!" },
+  { "src": "familia.jpg" }
+]
+```
+
+A câmera só funciona em HTTPS (a Vercel já fornece).
