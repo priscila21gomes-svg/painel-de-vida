@@ -1,0 +1,101 @@
+:root{
+  --bg:#08140f;
+  --gold:#d8b26a; --gold-hi:#f3deab; --gold-lo:#9c7a3c;
+  --cream:#f4ead5; --cream-soft:#d9ccad; --muted:#a99c7f;
+  --apple:#b3121c;
+  --glass:rgba(10,24,18,.55); --line:rgba(216,178,106,.32);
+  --serif:"Cormorant Garamond", Georgia, serif;
+  --caps:"Cinzel", Georgia, serif;
+  --script:"Pinyon Script", cursive;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--cream);font-family:var(--serif);font-size:20px;line-height:1.6;overflow-x:hidden;min-height:100vh;
+  -webkit-font-smoothing:antialiased}
+img{max-width:100%;height:auto;display:block}
+[hidden]{display:none!important}
+a{color:inherit}
+button{font:inherit;color:inherit;cursor:pointer}
+::selection{background:rgba(216,178,106,.35)}
+
+/* ---------- floresta (assets/forest.js) ---------- */
+.forest{position:fixed;inset:0;z-index:0;pointer-events:none;overflow:hidden}
+.forest canvas{position:absolute;left:0;top:0;display:block}
+.f-back{will-change:transform}
+.f-rays{filter:blur(10px);mix-blend-mode:screen;animation:rays 11s ease-in-out infinite alternate;transform-origin:62% 0}
+@keyframes rays{from{opacity:.65;transform:rotate(-1.2deg)}to{opacity:1;transform:rotate(1.2deg)}}
+.f-fog{position:absolute;left:-50%;width:200%;height:46%;bottom:-6%;opacity:.55;
+  background:radial-gradient(40% 60% at 25% 70%,rgba(170,200,180,.20),transparent 70%),radial-gradient(35% 50% at 70% 75%,rgba(170,200,180,.16),transparent 70%);
+  animation:fog 60s linear infinite alternate}
+.f-fog-2{bottom:10%;height:30%;opacity:.35;animation-duration:85s;animation-direction:alternate-reverse}
+@keyframes fog{from{transform:translateX(-8%)}to{transform:translateX(8%)}}
+.f-vignette{position:absolute;inset:0;background:radial-gradient(110% 85% at 50% 30%,transparent 35%,rgba(2,8,5,.82) 100%),linear-gradient(180deg,rgba(2,8,5,.15),transparent 30%,transparent 60%,rgba(2,8,5,.5))}
+.f-birds{position:fixed;inset:0;z-index:20;pointer-events:none;overflow:hidden}
+.f-bird{position:absolute;left:0;top:0;filter:drop-shadow(0 6px 8px rgba(0,0,0,.35))}
+.f-bird.far{filter:blur(.7px);opacity:.75}
+.f-bird svg{width:100%;height:auto;overflow:visible}
+.f-bird .w1,.f-bird .w2{transform-origin:58px 30px;animation:flap .24s ease-in-out infinite alternate}
+.f-bird .w2{animation-delay:-.12s}
+@keyframes flap{from{transform:scaleY(1)}to{transform:scaleY(-.6)}}
+
+.page{position:relative;z-index:2;text-shadow:0 1px 14px rgba(0,0,0,.55)}
+
+/* ---------- tipografia & ornamentos ---------- */
+.eyebrow{font-family:var(--caps);font-size:12px;letter-spacing:.38em;text-transform:uppercase;color:var(--gold);margin:0}
+.script{font-family:var(--script);font-weight:400;color:var(--gold-hi);line-height:1.12;margin:0;
+  text-shadow:0 0 30px rgba(243,222,171,.25)}
+.title{font-family:var(--serif);font-weight:500;line-height:1.08;margin:0;color:var(--cream);letter-spacing:.005em}
+.title em{font-style:italic;color:var(--gold-hi)}
+.rule{display:flex;align-items:center;justify-content:center;gap:14px;color:var(--gold);margin:26px auto}
+.rule::before,.rule::after{content:"";height:1px;width:min(110px,24vw);background:linear-gradient(90deg,transparent,var(--gold))}
+.rule::after{transform:scaleX(-1)}
+.rule svg{width:14px;height:14px}
+.muted{color:var(--cream-soft)}
+
+/* ---------- botões & links ---------- */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:12px;padding:15px 30px;border-radius:999px;border:1px solid var(--gold);
+  font-family:var(--caps);font-size:12.5px;letter-spacing:.24em;text-transform:uppercase;text-decoration:none;color:var(--gold-hi);
+  background:rgba(8,20,15,.35);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);transition:background .3s,color .3s,box-shadow .3s}
+.btn:hover{background:rgba(216,178,106,.14);box-shadow:0 0 30px rgba(216,178,106,.18)}
+.btn.solid{text-shadow:none;background:linear-gradient(180deg,#f0d79c,#c99d4f);color:#1d1408;border-color:transparent;box-shadow:0 10px 30px rgba(0,0,0,.35)}
+.btn.solid:hover{box-shadow:0 10px 40px rgba(216,178,106,.35)}
+.btn svg{width:16px;height:16px}
+.link{font-family:var(--serif);font-style:italic;font-size:22px;color:var(--gold-hi);text-decoration:none;display:inline-flex;align-items:center;gap:10px;
+  background:linear-gradient(var(--gold),var(--gold)) 0 100%/0 1px no-repeat;transition:background-size .4s;padding-bottom:2px}
+.link:hover{background-size:100% 1px}
+.link .arr{transition:transform .3s}
+.link:hover .arr{transform:translateX(5px)}
+
+/* ---------- topo ---------- */
+.topbar{position:relative;z-index:5;display:flex;align-items:center;justify-content:space-between;gap:16px;padding:22px clamp(16px,4vw,48px)}
+.topbar .mark{font-family:var(--caps);font-size:12px;letter-spacing:.32em;text-transform:uppercase;color:var(--gold);text-decoration:none}
+.topbar nav{display:flex;gap:clamp(12px,3vw,30px)}
+.topbar nav a{font-family:var(--caps);font-size:11.5px;letter-spacing:.26em;text-transform:uppercase;text-decoration:none;color:var(--cream-soft);transition:color .3s}
+.topbar nav a:hover,.topbar nav a[aria-current]{color:var(--gold-hi)}
+
+.wrap{max-width:1180px;margin:0 auto;padding-left:16px;padding-right:16px}
+.section{padding-top:clamp(70px,12vw,140px);padding-bottom:clamp(70px,12vw,140px)}
+.center{text-align:center}
+
+/* revelar ao rolar */
+.reveal{opacity:0;transform:translateY(28px);transition:opacity 1.2s ease,transform 1.2s cubic-bezier(.2,.7,.2,1)}
+.reveal.in{opacity:1;transform:none}
+
+/* ---------- lightbox / diálogos ---------- */
+dialog{border:0;padding:0;background:transparent;color:var(--cream);max-width:min(94vw,980px);width:100%;max-height:94vh}
+dialog::backdrop{background:rgba(3,9,6,.9);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)}
+.x{position:absolute;top:6px;right:6px;width:44px;height:44px;border-radius:50%;border:1px solid var(--line);background:rgba(0,0,0,.45);font-size:20px;line-height:1;z-index:2}
+
+footer.end{position:relative;z-index:2;text-align:center;padding:40px 16px 70px;color:var(--muted);font-size:16px}
+footer.end .script{font-size:44px;margin-bottom:6px}
+
+@media (max-width:640px){
+  body{font-size:18.5px}
+  .topbar{justify-content:center}
+  .topbar .mark{display:none}
+}
+@media (prefers-reduced-motion:reduce){
+  .f-rays,.f-fog,.f-bird,.f-bird *{animation:none!important}
+  .f-birds{display:none}
+  .reveal{opacity:1;transform:none;transition:none}
+}

@@ -1,0 +1,305 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Espelho Mágico · Cecília</title>
+<meta name="description" content="Tire sua foto com a moldura encantada do 1º aninho da Cecília.">
+<meta name="theme-color" content="#08140f">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🍎</text></svg>">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;500&family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400;1,500&family=Pinyon+Script&display=swap" rel="stylesheet">
+<link rel="preload" as="image" href="img/moldura-vertical.webp">
+<link rel="stylesheet" href="assets/site.css">
+<style>
+.head{text-align:center;padding:6px 16px 22px}
+.head .script{font-size:clamp(54px,8vw,92px);margin-top:6px}
+
+.booth{max-width:1100px;margin:0 auto;padding:0 16px 40px;display:grid;justify-items:center;gap:26px}
+.stage{position:relative;overflow:hidden;user-select:none;-webkit-user-select:none;filter:drop-shadow(0 40px 60px rgba(0,0,0,.6))}
+.stage.v{aspect-ratio:1024/1536;height:min(72vh,820px);max-width:100%}
+.stage.h{aspect-ratio:1536/1024;width:min(100%,980px);max-height:72vh}
+.hole{position:absolute;overflow:hidden;background:radial-gradient(ellipse at 50% 35%,#38527a 0%,#152338 60%,#0a1220 100%)}
+.hole::after{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(115deg,transparent 30%,rgba(255,255,255,.16) 42%,transparent 52%);background-size:300% 100%;animation:sheen 7s ease-in-out infinite}
+.hole.live::after{display:none}
+@keyframes sheen{0%,40%{background-position:130% 0}100%{background-position:-80% 0}}
+.hole video,.hole img{width:100%;height:100%;object-fit:cover;display:block}
+.mirror{transform:scaleX(-1)}
+.frame{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.hint{position:absolute;inset:0;z-index:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;text-align:center;padding:20px;color:#e4ecff}
+.hint .script{font-size:clamp(30px,4.6vw,50px);color:#e4ecff;text-shadow:0 0 24px rgba(160,200,255,.8)}
+.hint small{font-size:15px;color:#c6d3ef;max-width:280px;line-height:1.45}
+.hint .err{color:#ffc2b8}
+.count{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;pointer-events:none;z-index:5}
+.count span{font-family:var(--script);font-size:min(40vw,240px);color:#fff;text-shadow:0 0 40px rgba(255,220,140,.9);animation:pop 1s ease-out forwards}
+@keyframes pop{0%{transform:scale(1.6);opacity:0}25%{transform:scale(1);opacity:1}100%{transform:scale(.8);opacity:0}}
+.flash{position:absolute;inset:0;background:#fff;opacity:0;pointer-events:none;z-index:6}
+.flash.go{animation:flash .7s ease-out}
+@keyframes flash{0%{opacity:.95}100%{opacity:0}}
+
+.dock{width:min(100%,560px);display:grid;gap:18px;padding:20px clamp(16px,4vw,28px) 22px;border-radius:28px;background:var(--glass);border:1px solid var(--line);
+  backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px)}
+.seg{display:flex;padding:4px;border-radius:999px;border:1px solid var(--line);background:rgba(0,0,0,.25)}
+.seg button{flex:1;border:0;background:transparent;border-radius:999px;padding:10px 8px;font-family:var(--caps);font-size:11px;letter-spacing:.2em;text-transform:uppercase;color:var(--cream-soft);transition:background .3s,color .3s}
+.seg button[aria-pressed="true"]{background:linear-gradient(180deg,#f0d79c,#c99d4f);color:#1d1408}
+.shoot-row{display:grid;grid-template-columns:1fr auto 1fr;align-items:center}
+.icon-btn{justify-self:center;display:flex;flex-direction:column;align-items:center;gap:6px;border:0;background:transparent;color:var(--cream-soft);font-family:var(--caps);font-size:9.5px;letter-spacing:.2em;text-transform:uppercase;cursor:pointer}
+.icon-btn span.c{width:50px;height:50px;border-radius:50%;border:1px solid var(--line);display:flex;align-items:center;justify-content:center;background:rgba(0,0,0,.25);transition:background .3s}
+.icon-btn:hover span.c{background:rgba(216,178,106,.15)}
+.icon-btn svg{width:22px;height:22px;stroke:var(--gold-hi);fill:none;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}
+.icon-btn[disabled]{opacity:.35;pointer-events:none}
+.shutter{width:84px;height:84px;border-radius:50%;border:2px solid var(--gold-hi);background:transparent;padding:6px;transition:transform .15s}
+.shutter i{display:block;width:100%;height:100%;border-radius:50%;background:radial-gradient(circle at 40% 35%,#fff,#f3deab 60%,#c99d4f)}
+.shutter:active{transform:scale(.94)}
+.shutter[disabled]{opacity:.4;pointer-events:none}
+.sub{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.sub .lbl{font-family:var(--caps);font-size:10px;letter-spacing:.25em;color:var(--muted);text-transform:uppercase}
+.timer{display:flex;gap:6px}
+.timer button{border:1px solid transparent;background:transparent;border-radius:999px;padding:5px 11px;color:var(--cream-soft);font-size:16px}
+.timer button[aria-pressed="true"]{border-color:var(--gold);color:var(--gold-hi)}
+.kiosk-link{background:none;border:0;color:var(--muted);font-style:italic;font-size:16px;text-decoration:underline;text-underline-offset:4px;text-decoration-color:var(--line)}
+
+.mine{max-width:1100px;margin:0 auto;padding:30px 16px 60px}
+.mine h2{text-align:center;font-family:var(--serif);font-weight:500;font-style:italic;font-size:30px;margin:0;color:var(--gold-hi)}
+.mine p.note{text-align:center;color:var(--muted);font-size:16px;margin:6px 0 22px}
+.strip{display:flex;gap:14px;overflow-x:auto;padding:6px 2px 14px;scroll-snap-type:x mandatory;justify-content:safe center}
+.strip button{flex:0 0 auto;border:0;padding:0;background:none;scroll-snap-align:start;border-radius:4px;overflow:hidden;box-shadow:0 14px 30px rgba(0,0,0,.45);outline-offset:3px}
+.strip img{height:150px;width:auto}
+
+#res .inner,#view .inner{display:grid;justify-items:center;gap:18px;padding:14px}
+#res img,#view img{max-height:70vh;width:auto;border-radius:4px;box-shadow:0 30px 60px rgba(0,0,0,.6)}
+#res .script{font-size:46px}
+.acts{display:flex;flex-wrap:wrap;gap:12px;justify-content:center}
+
+body.kiosk .topbar,body.kiosk .head,body.kiosk .mine{display:none}
+body.kiosk .booth{padding-top:3vh}
+body.kiosk .stage.v{height:min(76vh,900px)}
+
+@media (max-width:640px){
+  .stage.v{height:auto;width:100%}
+  .stage.h{width:100%}
+  .dock{border-radius:22px}
+  .shutter{width:76px;height:76px}
+  .strip img{height:120px}
+}
+</style>
+</head>
+<body>
+<div class="page">
+  <header class="topbar">
+    <a class="mark" href="./">← Voltar ao reino</a>
+    <nav aria-label="Seções">
+      <a href="./">Início</a>
+      <a href="historia.html">A história</a>
+      <a href="espelho.html" aria-current="page">Espelho mágico</a>
+    </nav>
+  </header>
+
+  <div class="head">
+    <p class="eyebrow">Photobooth encantado</p>
+    <h1 class="script">Espelho Mágico</h1>
+  </div>
+
+  <section class="booth">
+    <div class="stage v" id="stage">
+      <div class="hole" id="hole">
+        <video id="video" playsinline muted autoplay hidden></video>
+        <img id="upl" alt="" hidden>
+        <div class="hint" id="hint">
+          <p class="script">Espelho, espelho meu…</p>
+          <button class="btn solid" type="button" id="open">Abrir a câmera</button>
+          <small id="msg">A câmera é usada só aqui, no seu aparelho.</small>
+        </div>
+      </div>
+      <img class="frame" id="frame" src="img/moldura-vertical.webp" alt="Moldura do 1 Aninho da Cecília" draggable="false">
+      <div class="count" id="count" aria-live="assertive"></div>
+      <div class="flash" id="flash"></div>
+    </div>
+
+    <div class="dock">
+      <div class="seg" role="group" aria-label="Moldura">
+        <button type="button" data-frame="v" aria-pressed="true">Em pé</button>
+        <button type="button" data-frame="h" aria-pressed="false">Deitada</button>
+      </div>
+      <div class="shoot-row">
+        <label class="icon-btn" for="file"><span class="c"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="9" cy="10" r="2"/><path d="m21 16-5-5-9 9"/></svg></span>Galeria</label>
+        <input class="sr-only" type="file" id="file" accept="image/*" hidden>
+        <button class="shutter" type="button" id="shoot" disabled aria-label="Tirar foto"><i></i></button>
+        <button class="icon-btn" type="button" id="flip" disabled><span class="c"><svg viewBox="0 0 24 24"><path d="M4 9a8 8 0 0 1 14-3l2 2"/><path d="M20 4v4h-4"/><path d="M20 15a8 8 0 0 1-14 3l-2-2"/><path d="M4 20v-4h4"/></svg></span>Virar</button>
+      </div>
+      <div class="sub">
+        <span class="lbl">Temporizador</span>
+        <div class="timer" role="group" aria-label="Temporizador">
+          <button type="button" data-t="0" aria-pressed="false">0</button>
+          <button type="button" data-t="3" aria-pressed="true">3s</button>
+          <button type="button" data-t="5" aria-pressed="false">5s</button>
+          <button type="button" data-t="10" aria-pressed="false">10s</button>
+        </div>
+      </div>
+      <div class="sub" style="justify-content:center"><button class="kiosk-link" type="button" id="kiosk">Modo festa · tela cheia</button></div>
+    </div>
+  </section>
+
+  <section class="mine" id="mine" hidden>
+    <h2>Suas fotos</h2>
+    <p class="note">Guardadas só neste aparelho. Toque para baixar ou compartilhar.</p>
+    <div class="strip" id="strip"></div>
+  </section>
+</div>
+
+<dialog id="res" aria-label="Sua foto">
+  <button class="x" type="button" data-close aria-label="Fechar">×</button>
+  <div class="inner">
+    <p class="script">Que foto encantada!</p>
+    <img id="resImg" alt="Sua foto com a moldura da Cecília">
+    <div class="acts">
+      <button class="btn solid" type="button" id="share">Compartilhar</button>
+      <a class="btn" id="dl" download="cecilia-1-aninho.jpg">Baixar</a>
+      <button class="btn" type="button" data-close>Tirar outra</button>
+    </div>
+  </div>
+</dialog>
+
+<dialog id="view" aria-label="Foto">
+  <button class="x" type="button" data-close aria-label="Fechar">×</button>
+  <div class="inner">
+    <img id="viewImg" alt="Sua foto com a moldura da Cecília">
+    <div class="acts">
+      <button class="btn solid" type="button" id="vShare">Compartilhar</button>
+      <a class="btn" id="vDl" download="cecilia-1-aninho.jpg">Baixar</a>
+      <button class="btn" type="button" id="vDel">Apagar</button>
+    </div>
+  </div>
+</dialog>
+
+<script src="assets/forest.js" defer></script>
+<script>
+(() => {
+  "use strict";
+  const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
+
+  /* molduras: tamanho original e área transparente (px) */
+  const FRAMES = {
+    v: { src: "img/moldura-vertical.webp",   w: 1024, h: 1536, hole: { x: 172, y: 260, x2: 931, y2: 1215 } },
+    h: { src: "img/moldura-horizontal.webp", w: 1536, h: 1024, hole: { x: 185, y: 144, x2: 1378, y2: 818 } },
+  };
+  const OUT = 1.5;
+  const frameImgs = {};
+  for (const [k, f] of Object.entries(FRAMES)) { const i = new Image(); i.src = f.src; frameImgs[k] = i; }
+
+  const stage = $("#stage"), hole = $("#hole"), video = $("#video"), upl = $("#upl"), hint = $("#hint"), msg = $("#msg");
+  const shootBtn = $("#shoot"), flipBtn = $("#flip");
+  let key = "v", stream = null, facing = "user", timer = 3, source = null, busy = false;
+
+  function setFrame(k) {
+    key = k; const f = FRAMES[k], h = f.hole;
+    stage.className = "stage " + k; $("#frame").src = f.src;
+    Object.assign(hole.style, { left: h.x / f.w * 100 + "%", top: h.y / f.h * 100 + "%", width: (h.x2 - h.x) / f.w * 100 + "%", height: (h.y2 - h.y) / f.h * 100 + "%" });
+    $$(".seg button").forEach(b => b.setAttribute("aria-pressed", b.dataset.frame === k));
+  }
+  $$(".seg button").forEach(b => b.onclick = () => setFrame(b.dataset.frame));
+  $$(".timer button").forEach(b => b.onclick = () => { timer = +b.dataset.t; $$(".timer button").forEach(x => x.setAttribute("aria-pressed", x === b)); });
+
+  const stop = () => { stream?.getTracks().forEach(t => t.stop()); stream = null; };
+  async function openCam() {
+    if (!navigator.mediaDevices?.getUserMedia) { msg.innerHTML = '<span class="err">Este navegador não liberou a câmera. Use “Galeria”.</span>'; return; }
+    stop();
+    try {
+      stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: facing, width: { ideal: 1920 }, height: { ideal: 1920 } }, audio: false });
+      video.srcObject = stream; await video.play().catch(() => {});
+      video.hidden = false; upl.hidden = true; hint.hidden = true; hole.classList.add("live"); source = "cam";
+      video.classList.toggle("mirror", facing === "user");
+      shootBtn.disabled = false; flipBtn.disabled = false;
+    } catch (e) {
+      msg.innerHTML = '<span class="err">Não foi possível abrir a câmera' + (e.name === "NotAllowedError" ? " (permissão negada)" : "") + '. Libere o acesso no navegador ou use “Galeria”.</span>';
+    }
+  }
+  $("#open").onclick = openCam;
+  flipBtn.onclick = () => { facing = facing === "user" ? "environment" : "user"; openCam(); };
+  $("#file").onchange = e => {
+    const f = e.target.files?.[0]; if (!f) return; stop();
+    upl.onload = () => { upl.hidden = false; video.hidden = true; hint.hidden = true; hole.classList.add("live"); source = "img"; shootBtn.disabled = false; flipBtn.disabled = true; };
+    upl.src = URL.createObjectURL(f); e.target.value = "";
+  };
+
+  const sleep = ms => new Promise(r => setTimeout(r, ms));
+  function cover(ctx, src, sw, sh, dx, dy, dw, dh, mirror) {
+    const s = Math.max(dw / sw, dh / sh), w = sw * s, h = sh * s;
+    ctx.save(); ctx.beginPath(); ctx.rect(dx, dy, dw, dh); ctx.clip();
+    if (mirror) { ctx.translate(dx * 2 + dw, 0); ctx.scale(-1, 1); }
+    ctx.drawImage(src, dx + (dw - w) / 2, dy + (dh - h) / 2, w, h); ctx.restore();
+  }
+  async function compose() {
+    const f = FRAMES[key], c = document.createElement("canvas"); c.width = f.w * OUT; c.height = f.h * OUT;
+    const ctx = c.getContext("2d"); ctx.imageSmoothingQuality = "high"; ctx.fillStyle = "#0a1220"; ctx.fillRect(0, 0, c.width, c.height);
+    const h = f.hole;
+    if (source === "cam") cover(ctx, video, video.videoWidth, video.videoHeight, h.x * OUT, h.y * OUT, (h.x2 - h.x) * OUT, (h.y2 - h.y) * OUT, facing === "user");
+    else cover(ctx, upl, upl.naturalWidth, upl.naturalHeight, h.x * OUT, h.y * OUT, (h.x2 - h.x) * OUT, (h.y2 - h.y) * OUT, false);
+    const fi = frameImgs[key]; if (!fi.complete) await new Promise(r => fi.onload = r);
+    ctx.drawImage(fi, 0, 0, c.width, c.height);
+    return new Promise(r => c.toBlob(r, "image/jpeg", .92));
+  }
+
+  /* fotos guardadas no aparelho (IndexedDB) */
+  const DB = (() => {
+    let p;
+    const open = () => p ||= new Promise((res, rej) => { try { const r = indexedDB.open("cecilia-photobooth", 1); r.onupgradeneeded = () => r.result.createObjectStore("fotos", { keyPath: "id" }); r.onsuccess = () => res(r.result); r.onerror = () => rej(r.error); } catch (e) { rej(e); } });
+    const tx = async (m, fn) => { const db = await open(); return new Promise((res, rej) => { const t = db.transaction("fotos", m), q = fn(t.objectStore("fotos")); t.oncomplete = () => res(q && q.result); t.onerror = () => rej(t.error); }); };
+    return { add: f => tx("readwrite", s => s.put(f)).catch(() => {}), del: id => tx("readwrite", s => s.delete(id)).catch(() => {}),
+             all: () => tx("readonly", s => s.getAll()).then(a => (a || []).sort((x, y) => y.id - x.id)).catch(() => []) };
+  })();
+
+  async function share(blob) {
+    const file = new File([blob], "cecilia-1-aninho.jpg", { type: "image/jpeg" });
+    if (navigator.canShare?.({ files: [file] })) { try { await navigator.share({ files: [file], title: "1 Aninho da Cecília", text: "Minha foto no Espelho Mágico da Cecília 🍎" }); } catch {} }
+    else { const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = file.name; a.click(); }
+  }
+
+  let lastBlob, lastUrl, kiosk = false, kt;
+  shootBtn.onclick = async () => {
+    if (busy || !source) return; busy = true; shootBtn.disabled = true;
+    try {
+      if (source === "cam" && timer) for (let i = timer; i > 0; i--) { $("#count").innerHTML = `<span>${i}</span>`; await sleep(1000); }
+      $("#count").innerHTML = "";
+      const fl = $("#flash"); fl.classList.remove("go"); void fl.offsetWidth; fl.classList.add("go");
+      lastBlob = await compose(); if (lastUrl) URL.revokeObjectURL(lastUrl); lastUrl = URL.createObjectURL(lastBlob);
+      await DB.add({ id: Date.now(), blob: lastBlob, frame: key }); renderMine();
+      $("#resImg").src = lastUrl; $("#dl").href = lastUrl; $("#dl").download = `cecilia-1-aninho-${Date.now()}.jpg`;
+      $("#res").showModal();
+      if (kiosk) { clearTimeout(kt); kt = setTimeout(() => $("#res").close(), 20000); }
+    } catch { msg.textContent = "Ops! Não deu para salvar a foto. Tente de novo."; }
+    finally { busy = false; shootBtn.disabled = false; }
+  };
+  $("#share").onclick = () => lastBlob && share(lastBlob);
+
+  let urls = [], current;
+  async function renderMine() {
+    urls.forEach(u => URL.revokeObjectURL(u)); urls = [];
+    const all = await DB.all(), strip = $("#strip"); strip.innerHTML = "";
+    $("#mine").hidden = !all.length;
+    all.forEach(f => {
+      const u = URL.createObjectURL(f.blob); urls.push(u);
+      const b = document.createElement("button"); b.type = "button"; b.setAttribute("aria-label", "Abrir foto");
+      const i = new Image(); i.src = u; i.alt = ""; b.appendChild(i);
+      b.onclick = () => { current = { ...f, url: u }; $("#viewImg").src = u; $("#vDl").href = u; $("#vDl").download = `cecilia-${f.id}.jpg`; $("#view").showModal(); };
+      strip.appendChild(b);
+    });
+  }
+  $("#vShare").onclick = () => current && share(current.blob);
+  $("#vDel").onclick = async () => { if (current && confirm("Apagar esta foto deste aparelho?")) { await DB.del(current.id); $("#view").close(); renderMine(); } };
+  $$("dialog").forEach(d => d.addEventListener("click", e => { if (e.target === d || e.target.closest("[data-close]")) d.close(); }));
+
+  $("#kiosk").onclick = async () => {
+    kiosk = !kiosk; document.body.classList.toggle("kiosk", kiosk);
+    $("#kiosk").textContent = kiosk ? "Sair do modo festa" : "Modo festa · tela cheia";
+    try { kiosk ? await document.documentElement.requestFullscreen?.() : document.fullscreenElement && await document.exitFullscreen(); } catch {}
+  };
+  document.addEventListener("fullscreenchange", () => { if (!document.fullscreenElement && kiosk) $("#kiosk").click(); });
+
+  setFrame("v"); renderMine();
+  addEventListener("pagehide", stop);
+})();
+</script>
+</body>
+</html>
