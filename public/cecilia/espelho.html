@@ -80,9 +80,16 @@
 .mine::before{content:"";position:absolute;left:50%;top:0;width:min(760px,100%);height:150px;transform:translateX(-50%);z-index:-1;pointer-events:none;background:radial-gradient(closest-side,rgba(3,10,7,.72),rgba(3,10,7,.35) 60%,transparent)}
 .mine h2{text-align:center;font-family:var(--serif);font-weight:500;font-style:italic;font-size:34px;margin:0;color:#ffe6a6;text-shadow:0 2px 3px rgba(0,0,0,.8),0 0 18px rgba(0,0,0,.6)}
 .mine p.note{text-align:center;color:#f3ead2;font-size:17px;margin:6px 0 22px;text-shadow:0 1px 3px rgba(0,0,0,.9),0 0 12px rgba(0,0,0,.7)}
-.strip{display:flex;gap:14px;overflow-x:auto;padding:6px 2px 14px;scroll-snap-type:x mandatory;justify-content:safe center}
-.strip button{flex:0 0 auto;border:0;padding:0;background:none;scroll-snap-align:start;border-radius:4px;overflow:hidden;box-shadow:0 14px 30px rgba(0,0,0,.45);outline-offset:3px}
-.strip img{height:150px;width:auto}
+.strip{display:flex;gap:18px;overflow-x:auto;padding:10px 4px 22px;scrollbar-width:none;-webkit-mask:linear-gradient(90deg,transparent,#000 6%,#000 94%,transparent);mask:linear-gradient(90deg,transparent,#000 6%,#000 94%,transparent)}
+.strip::-webkit-scrollbar{display:none}
+.strip.few{justify-content:center;-webkit-mask:none;mask:none}
+.strip button{flex:0 0 auto;border:0;padding:5px;border-radius:8px;position:relative;cursor:zoom-in;outline-offset:3px;
+  background:linear-gradient(135deg,#fff2c4,#c99a45 30%,#f6dc93 55%,#a8761f 80%,#f0d79c);box-shadow:0 16px 34px rgba(0,0,0,.5);transition:transform .3s}
+.strip button:nth-child(odd){transform:rotate(-1.2deg)}.strip button:nth-child(even){transform:rotate(1.2deg) translateY(8px)}
+.strip button:hover{transform:scale(1.04)}
+.strip img{height:clamp(180px,24vw,260px);width:auto;aspect-ratio:2/3;object-fit:cover;border-radius:4px;display:block;background:#1a2a22;pointer-events:none;-webkit-user-drag:none}
+.strip button.wait::after{content:"enviando…";position:absolute;left:5px;right:5px;bottom:5px;padding:6px;font-family:var(--caps);font-size:9px;letter-spacing:.2em;text-transform:uppercase;color:#fff6dc;background:linear-gradient(transparent,rgba(0,0,0,.75));border-radius:0 0 4px 4px}
+.sbtn[disabled]{opacity:.45;pointer-events:none}
 
 #res .inner,#view .inner{display:grid;justify-items:center;gap:18px;padding:14px}
 #res img,#view img{max-height:70vh;width:auto;border-radius:4px;box-shadow:0 30px 60px rgba(0,0,0,.6)}
@@ -107,7 +114,7 @@ body.kiosk .stage.v{height:min(76vh,900px)}
   .gframe .crown-top{width:76px;height:59px;margin-left:-38px;top:-40px}
   .dock{border-radius:22px}
   .shutter{width:76px;height:76px}
-  .strip img{height:120px}
+  .strip img{height:200px}
 }
 </style>
 </head>
@@ -183,8 +190,8 @@ body.kiosk .stage.v{height:min(76vh,900px)}
   </section>
 
   <section class="mine" id="mine" hidden>
-    <h2>Suas fotos</h2>
-    <p class="note">Guardadas só neste aparelho. Toque para baixar ou compartilhar.</p>
+    <h2 id="mineTitle">Suas fotos</h2>
+    <p class="note" id="mineNote">Guardadas só neste aparelho. Toque para baixar ou compartilhar.</p>
     <div class="strip" id="strip"></div>
   </section>
 </div>
@@ -215,7 +222,7 @@ body.kiosk .stage.v{height:min(76vh,900px)}
       <button class="sbtn" type="button" data-act="save"><svg viewBox="0 0 24 24"><path d="M12 4v11"/><path d="m7 10 5 5 5-5"/><path d="M5 19h14"/></svg><span>Salvar na galeria</span></button>
     </div>
     <p class="tip" aria-live="polite"></p>
-    <div class="acts"><button class="btn" type="button" id="vDel">Apagar deste aparelho</button></div>
+    <div class="acts" id="vActs"><button class="btn" type="button" id="vDel">Apagar deste aparelho</button></div>
   </div>
 </dialog>
 
@@ -366,28 +373,93 @@ body.kiosk .stage.v{height:min(76vh,900px)}
       $("#resImg").src = lastUrl;
       const cloud = $("#cloud"); cloud.hidden = !CFG.driveUrl; cloud.textContent = "Enviando para o álbum da festa…";
       $("#res").showModal();
-      if (CFG.driveUrl) toDrive(rec).then(x => { cloud.textContent = x.ok ? "✓ Guardada no álbum da festa" : navigator.onLine ? "Não enviada ao álbum: " + x.msg : "Sem internet agora: enviaremos depois"; if (x.ok) syncPending(); });
+      if (CFG.driveUrl) toDrive(rec).then(x => { cloud.textContent = x.ok ? "✓ Guardada no álbum da festa" : navigator.onLine ? "Não enviada ao álbum: " + x.msg : "Sem internet agora: enviaremos depois"; if (x.ok) { syncPending(); loadRemote(); } });
       if (kiosk) { clearTimeout(kt); kt = setTimeout(() => $("#res").close(), 20000); }
     } catch { msg.textContent = "Ops! Não deu para salvar a foto. Tente de novo."; }
     finally { busy = false; shootBtn.disabled = false; }
   };
   bindShare($("#res"), () => lastBlob);
 
-  let urls = [], current;
+  /* Fotos da festa: todas as fotos da pasta do Drive (de todos os convidados) num carrossel,
+     mais as fotos deste aparelho que ainda não subiram. Sem Drive, mostra só as deste aparelho. */
+  let urls = [], current, remote = null, carRaf = 0;
+  const thumb = (id, w) => `https://drive.google.com/thumbnail?id=${encodeURIComponent(id)}&sz=w${w}`;
+  const alt = (id, w) => `https://lh3.googleusercontent.com/d/${encodeURIComponent(id)}=w${w}`;
+  async function loadRemote() {
+    if (!CFG.driveUrl || !navigator.onLine) return;
+    try {
+      const r = await fetch(CFG.driveUrl + "?list=1&t=" + Date.now());
+      const data = JSON.parse(await r.text());
+      if (Array.isArray(data)) { const sig = d => d.map(x => x.id).join(); if (!remote || sig(remote) !== sig(data)) { remote = data; renderMine(); } }
+    } catch (e) { console.warn("Drive lista:", e); }
+  }
   async function renderMine() {
     urls.forEach(u => URL.revokeObjectURL(u)); urls = [];
-    const all = await DB.all(), strip = $("#strip"); strip.innerHTML = "";
-    $("#mine").hidden = !all.length;
-    all.forEach(f => {
-      const u = URL.createObjectURL(f.blob); urls.push(u);
+    const local = await DB.all();
+    const shared = !!remote;
+    const items = [
+      ...local.filter(f => !shared || f.drive !== "ok").map(f => { const u = URL.createObjectURL(f.blob); urls.push(u); return { local: f, src: u, wait: shared }; }),
+      ...(remote || []).map(x => ({ id: x.id, src: thumb(x.id, 600) })),
+    ];
+    $("#mineTitle").textContent = shared ? "Fotos da festa" : "Suas fotos";
+    $("#mineNote").textContent = shared ? "Todas as fotos tiradas no Espelho Mágico. Toque numa foto para compartilhar ou salvar."
+      : CFG.driveUrl ? "Ficam neste aparelho e também vão para o álbum da festa. Toque para compartilhar ou salvar." : "Guardadas só neste aparelho. Toque para baixar ou compartilhar.";
+    $("#mine").hidden = !items.length;
+    const strip = $("#strip"); strip.innerHTML = ""; cancelAnimationFrame(carRaf);
+    const loop = items.length >= 4;
+    strip.classList.toggle("few", !loop);
+    const make = it => {
       const b = document.createElement("button"); b.type = "button"; b.setAttribute("aria-label", "Abrir foto");
-      const i = new Image(); i.src = u; i.alt = ""; b.appendChild(i);
-      b.onclick = () => { current = { ...f, url: u }; $("#viewImg").src = u; $("#view").showModal(); };
-      strip.appendChild(b);
-    });
+      if (it.wait) b.className = "wait";
+      const i = new Image(); i.alt = ""; i.loading = "lazy"; i.draggable = false; i.referrerPolicy = "no-referrer";
+      if (it.id) i.onerror = () => { if (!i.dataset.alt) { i.dataset.alt = 1; i.src = alt(it.id, 600); } };
+      i.src = it.src; b.appendChild(i);
+      b.onclick = () => { if (!dragMoved) openView(it); };
+      return b;
+    };
+    for (let c = 0; c < (loop ? 2 : 1); c++) items.forEach(it => strip.appendChild(make(it)));
+    if (loop) startCarousel(strip, items.length);
+  }
+  // rolagem automática contínua; pausa ao tocar, arrastar ou passar o mouse
+  let dragMoved = false;
+  function startCarousel(strip, n) {
+    let pos = 0, paused = false, t0 = performance.now(), resume;
+    const half = () => strip.children[n] ? strip.children[n].offsetLeft - strip.children[0].offsetLeft : 0;
+    const pause = ms => { paused = true; clearTimeout(resume); if (ms) resume = setTimeout(() => { paused = false; pos = strip.scrollLeft; }, ms); };
+    strip.onmouseenter = () => pause(); strip.onmouseleave = () => pause(600);
+    strip.ontouchstart = () => pause(); strip.ontouchend = () => pause(2500);
+    strip.onscroll = () => { const h = half(); if (paused && h && strip.scrollLeft >= h) strip.scrollLeft -= h; };
+    let dx = null, sl = 0;
+    strip.onpointerdown = e => { if (e.pointerType !== "mouse") return; dx = e.clientX; sl = strip.scrollLeft; dragMoved = false; };
+    strip.onpointermove = e => { if (dx === null) return; const d = e.clientX - dx; if (Math.abs(d) > 4) dragMoved = true; strip.scrollLeft = sl - d; };
+    strip.onpointerup = strip.onpointerleave = () => { if (dx === null) return; dx = null; pos = strip.scrollLeft; setTimeout(() => dragMoved = false, 0); };
+    const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
+    (function tick(t) {
+      const dt = Math.min(50, t - t0); t0 = t;
+      const h = half();
+      if (h && !paused && !reduced && !document.querySelector("dialog[open]")) { pos += dt * .04; if (pos >= h) pos -= h; strip.scrollLeft = pos; }
+      carRaf = requestAnimationFrame(tick);
+    })(t0);
+  }
+  // abrir foto: as do Drive são baixadas pelo Apps Script para poder compartilhar/salvar
+  function openView(it) {
+    const view = $("#view"), btns = view.querySelectorAll("[data-act]"), tip = view.querySelector(".tip");
+    $("#vActs").hidden = !it.local;
+    if (it.local) { current = { ...it.local }; $("#viewImg").src = it.src; btns.forEach(b => b.disabled = false); view.showModal(); return; }
+    const token = current = { id: it.id, blob: null };
+    const im = $("#viewImg"); im.onerror = () => { if (!im.dataset.alt) { im.dataset.alt = 1; im.src = alt(it.id, 1600); } };
+    delete im.dataset.alt; im.src = thumb(it.id, 1600);
+    btns.forEach(b => b.disabled = true); tip.textContent = "Preparando a foto…";
+    view.showModal();
+    fetch(CFG.driveUrl + "?id=" + encodeURIComponent(it.id)).then(r => r.text()).then(async t => {
+      if (!/^data:image\//.test(t)) throw new Error(t.slice(0, 120));
+      const blob = await (await fetch(t)).blob();
+      if (current !== token) return;
+      token.blob = blob; btns.forEach(b => b.disabled = false); tip.textContent = "";
+    }).catch(e => { console.warn("Drive foto:", e); if (current === token) tip.textContent = "Não foi possível preparar esta foto agora. Tente de novo em instantes."; });
   }
   bindShare($("#view"), () => current?.blob);
-  $("#vDel").onclick = async () => { if (current && confirm("Apagar esta foto deste aparelho?")) { await DB.del(current.id); $("#view").close(); renderMine(); } };
+  $("#vDel").onclick = async () => { if (current?.blob && current.id && confirm("Apagar esta foto deste aparelho?")) { await DB.del(current.id); $("#view").close(); renderMine(); } };
   $$("dialog").forEach(d => d.addEventListener("click", e => { if (e.target === d || e.target.closest("[data-close]")) d.close(); }));
 
   $("#kiosk").onclick = async () => {
@@ -397,8 +469,9 @@ body.kiosk .stage.v{height:min(76vh,900px)}
   };
   document.addEventListener("fullscreenchange", () => { if (!document.fullscreenElement && kiosk) $("#kiosk").click(); });
 
-  if (CFG.driveUrl) document.querySelector("#mine .note").textContent = "Ficam neste aparelho e também vão para o álbum da festa. Toque para compartilhar ou salvar.";
-  setFrame("v"); renderMine(); syncPending();
+  setFrame("v"); renderMine(); syncPending(); loadRemote();
+  setInterval(() => { if (!document.hidden) loadRemote(); }, 45000);
+  document.addEventListener("visibilitychange", () => { if (!document.hidden) loadRemote(); });
   addEventListener("pagehide", stop);
 })();
 </script>
