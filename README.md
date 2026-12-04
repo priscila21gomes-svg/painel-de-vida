@@ -61,3 +61,7 @@ Páginas estáticas em `public/cecilia/`, com fundo de floresta encantada desenh
 ```
 
 A câmera só funciona em HTTPS (a Vercel já fornece).
+
+### Fotos do Espelho Mágico no Google Drive
+As fotos tiradas em `/cecilia/espelho.html` podem ser enviadas automaticamente para uma pasta do
+Google Drive. Veja `cecilia-drive/LEIA-ME.md` e preencha `driveUrl` em `public/cecilia/assets/config.js`.

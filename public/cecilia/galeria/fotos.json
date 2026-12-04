@@ -1,1 +1,15 @@
-[]
+[
+  { "src": "../img/cecilia.webp", "legenda": "A princesa Cecília" },
+  { "src": "mamadeira.webp", "video": "mamadeira.mp4", "legenda": "Com 3 meses, já segurava a própria mamadeira" },
+  { "src": "olhar-curioso.webp", "legenda": "O olhar curioso da princesa" },
+  { "src": "sentadinha.webp", "legenda": "Explorando os salões do castelo" },
+  { "src": "de-azul.webp", "legenda": "De azul, como uma princesa de conto" },
+  { "src": "florzinhas.webp", "legenda": "Florzinhas no cabelo" },
+  { "src": "vem-ca.webp", "legenda": "Vem cá, quero ver de pertinho!" },
+  { "src": "musicista.webp", "legenda": "A pequena musicista do reino" },
+  { "src": "sorriso-timido.webp", "legenda": "Um sorrisinho tímido" },
+  { "src": "sorriso.webp", "legenda": "O sorriso que ilumina o bosque" },
+  { "src": "no-colo.webp", "legenda": "No colo de quem mais a ama" },
+  { "src": "lacinho-rosa.webp", "legenda": "Lacinho rosa e passeio pelo reino" },
+  { "src": "gargalhada.webp", "legenda": "A gargalhada mais doce do reino" }
+]

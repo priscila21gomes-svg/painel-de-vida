@@ -80,7 +80,9 @@
 .btn-photo svg{width:22px;height:22px}
 
 #lb .inner{position:relative;padding:12px}
-#lb img{max-height:84vh;width:auto;margin:0 auto;border-radius:4px}
+#lb img,#lb video{max-height:84vh;width:auto;max-width:100%;margin:0 auto;border-radius:4px;display:block}
+.slide .play{position:absolute;left:50%;top:50%;width:62px;height:62px;margin:-31px 0 0 -31px;border-radius:50%;display:flex;align-items:center;justify-content:center;background:rgba(8,20,15,.55);border:1.5px solid var(--gold-hi);box-shadow:0 0 24px rgba(255,214,120,.45);backdrop-filter:blur(3px);-webkit-backdrop-filter:blur(3px)}
+.slide .play::after{content:"";margin-left:5px;border-style:solid;border-width:11px 0 11px 18px;border-color:transparent transparent transparent var(--gold-hi)}
 #lb .cap{text-align:center;font-style:italic;margin:12px 0 0}
 #lb .nav{position:absolute;top:50%;transform:translateY(-50%);width:46px;height:46px;border-radius:50%;border:1px solid var(--line);background:rgba(0,0,0,.45);font-size:22px}
 #lb .prev{left:4px}#lb .next{right:4px}
@@ -174,6 +176,7 @@
   <button class="x" type="button" data-close aria-label="Fechar">×</button>
   <div class="inner">
     <img id="lbImg" alt="">
+    <video id="lbVid" controls playsinline preload="none" hidden></video>
     <button class="nav prev" type="button" aria-label="Anterior">‹</button>
     <button class="nav next" type="button" aria-label="Próxima">›</button>
     <p class="cap" id="lbCap"></p>
@@ -191,14 +194,21 @@
   // álbum: as fotos ficam em galeria/ e são listadas em galeria/fotos.json
   let list = [], idx = 0;
   const lb = $("#lb");
-  const show = () => { const it = list[idx]; $("#lbImg").src = it.src; $("#lbImg").alt = it.caption || "Foto da festa"; $("#lbCap").textContent = it.caption || ""; };
+  const vid = $("#lbVid"), lbImg = $("#lbImg");
+  const show = () => {
+    const it = list[idx]; vid.pause();
+    if (it.video) { vid.poster = it.src; vid.src = it.video; vid.hidden = false; lbImg.hidden = true; vid.play().catch(() => {}); }
+    else { vid.removeAttribute("src"); vid.load(); vid.hidden = true; lbImg.hidden = false; lbImg.src = it.src; lbImg.alt = it.caption || "Foto da festa"; }
+    $("#lbCap").textContent = it.caption || "";
+  };
+  lb.addEventListener("close", () => vid.pause());
   lb.querySelector(".prev").onclick = () => { idx = (idx - 1 + list.length) % list.length; show(); };
   lb.querySelector(".next").onclick = () => { idx = (idx + 1) % list.length; show(); };
   lb.addEventListener("click", e => { if (e.target === lb || e.target.closest("[data-close]")) lb.close(); });
   addEventListener("keydown", e => { if (!lb.open) return; if (e.key === "ArrowLeft") lb.querySelector(".prev").click(); if (e.key === "ArrowRight") lb.querySelector(".next").click(); });
 
   fetch("galeria/fotos.json", { cache: "no-cache" }).then(r => r.ok ? r.json() : []).catch(() => []).then(data => {
-    list = (data || []).map(x => typeof x === "string" ? { src: "galeria/" + x } : { src: /^https?:/.test(x.src) ? x.src : "galeria/" + x.src, caption: x.legenda || x.caption });
+    list = (data || []).map(x => typeof x === "string" ? { src: "galeria/" + x } : { src: /^https?:/.test(x.src) ? x.src : "galeria/" + x.src, caption: x.legenda || x.caption, video: x.video && ("galeria/" + x.video) });
     // enquanto o álbum da festa não chega, o carrossel mostra o retrato e os momentos "em breve"
     let items;
     if (list.length) items = list.map((it, i) => ({ ...it, i }));
@@ -219,6 +229,7 @@
         f.className = "slide photo"; f.tabIndex = 0;
         const img = new Image(); img.src = it.src; img.alt = it.caption || "Foto da festa"; img.draggable = false;
         img.onload = measure; f.appendChild(img);
+        if (it.video) { const pl = document.createElement("span"); pl.className = "play"; pl.setAttribute("aria-hidden", "true"); f.appendChild(pl); f.setAttribute("aria-label", "Vídeo: " + (it.caption || "")); }
         if (it.caption) { const c = document.createElement("figcaption"); c.textContent = it.caption; f.appendChild(c); }
         const open = () => { if (moved) return; idx = it.i; show(); lb.showModal(); };
         f.onclick = open; f.onkeydown = e => e.key === "Enter" && open();
