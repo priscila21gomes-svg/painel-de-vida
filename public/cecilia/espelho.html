@@ -93,6 +93,8 @@
 
 #res .inner,#view .inner{display:grid;justify-items:center;gap:18px;padding:14px}
 #res img,#view img{max-height:70vh;width:auto;border-radius:4px;box-shadow:0 30px 60px rgba(0,0,0,.6)}
+#view img{max-height:min(70vh,calc(100dvh - 300px))}
+#res img{max-height:min(70vh,calc(100dvh - 330px))}
 #res .script{font-size:46px;margin-top:30px}
 .acts{display:flex;flex-wrap:wrap;gap:12px;justify-content:center}
 .share-row{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;width:min(100%,440px)}
@@ -222,7 +224,7 @@ body.kiosk .stage.v{height:min(76vh,900px)}
       <button class="sbtn" type="button" data-act="save"><svg viewBox="0 0 24 24"><path d="M12 4v11"/><path d="m7 10 5 5 5-5"/><path d="M5 19h14"/></svg><span>Salvar na galeria</span></button>
     </div>
     <p class="tip" aria-live="polite"></p>
-    <div class="acts" id="vActs"><button class="btn" type="button" id="vDel">Apagar deste aparelho</button></div>
+    <div class="acts" id="vActs"><button class="btn" type="button" id="vDel">Apagar minha foto</button></div>
   </div>
 </dialog>
 
@@ -337,16 +339,20 @@ body.kiosk .stage.v{height:min(76vh,900px)}
   /* envio para o Google Drive (configurado em assets/config.js) */
   const CFG = window.CECILIA || {};
   const toDataURL = blob => new Promise((res, rej) => { const r = new FileReader(); r.onload = () => res(r.result); r.onerror = rej; r.readAsDataURL(blob); });
+  // cada foto leva uma chave secreta que só fica neste aparelho: só quem tirou consegue apagá-la do álbum
+  const newToken = () => [...crypto.getRandomValues(new Uint8Array(16))].map(b => b.toString(16).padStart(2, "0")).join("");
+  const fileName = rec => `cecilia-1-aninho-${rec.id}.jpg`;
   // resposta do Apps Script: "ok" quando a foto foi gravada na pasta; qualquer outra coisa é erro
   async function toDrive(rec) {
     if (!CFG.driveUrl) return { ok: false, msg: "sem endereço" };
     if (rec.drive === "ok") return { ok: true };
     try {
+      if (!rec.token) { rec.token = newToken(); await DB.add(rec); }
       const data = await toDataURL(rec.blob);
       const res = await fetch(CFG.driveUrl, { method: "POST", headers: { "Content-Type": "text/plain;charset=utf-8" },
-        body: JSON.stringify({ key: CFG.driveKey, name: `cecilia-1-aninho-${rec.id}.jpg`, frame: rec.frame, data }) });
+        body: JSON.stringify({ key: CFG.driveKey, name: fileName(rec), frame: rec.frame, token: rec.token, data }) });
       const txt = (await res.text()).trim();
-      if (txt === "ok") { rec.drive = "ok"; await DB.add(rec); return { ok: true }; }
+      if (/^ok(:|$)/.test(txt)) { rec.drive = "ok"; rec.driveId = txt.slice(3) || rec.driveId; await DB.add(rec); return { ok: true }; }
       console.warn("Drive:", res.status, txt.slice(0, 300));
       return { ok: false, msg: /^<!doctype|<html/i.test(txt) ? "o Google pediu login (confira “Quem pode acessar: Qualquer pessoa”)" : txt.slice(0, 160) || "resposta vazia" };
     } catch (e) {
@@ -369,7 +375,7 @@ body.kiosk .stage.v{height:min(76vh,900px)}
       $("#count").innerHTML = "";
       const fl = $("#flash"); fl.classList.remove("go"); void fl.offsetWidth; fl.classList.add("go");
       lastBlob = await compose(); if (lastUrl) URL.revokeObjectURL(lastUrl); lastUrl = URL.createObjectURL(lastBlob);
-      const rec = { id: Date.now(), blob: lastBlob, frame: key };
+      const rec = { id: Date.now(), blob: lastBlob, frame: key, token: newToken() };
       await DB.add(rec); renderMine();
       $("#resImg").src = lastUrl;
       const cloud = $("#cloud"); cloud.hidden = !CFG.driveUrl; cloud.textContent = "Enviando para o álbum da festa…";
@@ -400,7 +406,7 @@ body.kiosk .stage.v{height:min(76vh,900px)}
     const shared = !!remote;
     const items = [
       ...local.filter(f => !shared || f.drive !== "ok").map(f => { const u = URL.createObjectURL(f.blob); urls.push(u); return { local: f, src: u, wait: shared }; }),
-      ...(remote || []).map(x => ({ id: x.id, src: thumb(x.id, 600) })),
+      ...(remote || []).map(x => ({ id: x.id, src: thumb(x.id, 600), own: local.find(f => (f.driveId && f.driveId === x.id) || (x.name && x.name === fileName(f))) })),
     ];
     $("#mineTitle").textContent = shared ? "Fotos da festa no palácio" : "Suas fotos";
     $("#mineNote").textContent = shared ? "Todas as fotos tiradas na moldura durante a festa. Toque numa foto para compartilhar ou salvar."
@@ -445,9 +451,9 @@ body.kiosk .stage.v{height:min(76vh,900px)}
   // abrir foto: as do Drive são baixadas pelo Apps Script para poder compartilhar/salvar
   function openView(it) {
     const view = $("#view"), btns = view.querySelectorAll("[data-act]"), tip = view.querySelector(".tip");
-    $("#vActs").hidden = !it.local;
-    if (it.local) { current = { ...it.local }; $("#viewImg").src = it.src; btns.forEach(b => b.disabled = false); view.showModal(); return; }
-    const token = current = { id: it.id, blob: null };
+    $("#vActs").hidden = !(it.local || it.own);
+    if (it.local) { current = { blob: it.local.blob, local: it.local }; $("#viewImg").src = it.src; btns.forEach(b => b.disabled = false); view.showModal(); return; }
+    const token = current = { id: it.id, blob: null, own: it.own };
     const im = $("#viewImg"); im.onerror = () => { if (!im.dataset.alt) { im.dataset.alt = 1; im.src = alt(it.id, 1600); } };
     delete im.dataset.alt; im.src = thumb(it.id, 1600);
     btns.forEach(b => b.disabled = true); tip.textContent = "Preparando a foto…";
@@ -460,7 +466,26 @@ body.kiosk .stage.v{height:min(76vh,900px)}
     }).catch(e => { console.warn("Drive foto:", e); if (current === token) tip.textContent = "Não foi possível preparar esta foto agora. Tente de novo em instantes."; });
   }
   bindShare($("#view"), () => current?.blob);
-  $("#vDel").onclick = async () => { if (current?.blob && current.id && confirm("Apagar esta foto deste aparelho?")) { await DB.del(current.id); $("#view").close(); renderMine(); } };
+  $("#vDel").onclick = async () => {
+    const cur = current, tip = $("#view .tip"); if (!cur) return;
+    if (cur.local) {   // ainda não foi para o álbum: apaga só daqui
+      if (!confirm("Apagar esta foto?")) return;
+      await DB.del(cur.local.id); $("#view").close(); renderMine(); return;
+    }
+    const rec = cur.own; if (!rec) return;
+    if (!confirm("Apagar esta foto? Ela sai do álbum da festa e deste aparelho.")) return;
+    if (!rec.token) { tip.textContent = "Esta foto foi enviada antes desta opção existir. Apague direto na pasta do Drive."; return; }
+    tip.textContent = "Apagando…"; $("#vDel").disabled = true;
+    try {
+      const res = await fetch(CFG.driveUrl, { method: "POST", headers: { "Content-Type": "text/plain;charset=utf-8" },
+        body: JSON.stringify({ key: CFG.driveKey, action: "delete", id: cur.id, token: rec.token }) });
+      const txt = (await res.text()).trim();
+      if (txt !== "ok") throw new Error(txt.slice(0, 160));
+      await DB.del(rec.id); if (remote) remote = remote.filter(x => x.id !== cur.id);
+      $("#view").close(); renderMine();
+    } catch (e) { console.warn("Drive apagar:", e); tip.textContent = "Não foi possível apagar agora. Tente de novo em instantes."; }
+    finally { $("#vDel").disabled = false; }
+  };
   $$("dialog").forEach(d => d.addEventListener("click", e => { if (e.target === d || e.target.closest("[data-close]")) d.close(); }));
 
   $("#kiosk").onclick = async () => {
