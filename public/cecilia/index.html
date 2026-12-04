@@ -35,13 +35,14 @@
 
 .hero .scroll{max-width:600px;text-align:center}
 .hero .scroll .script{font-size:clamp(62px,7.4vw,108px);line-height:1.1;margin:10px 0 0;white-space:nowrap}
-.hero .scroll .title{font-size:clamp(32px,3.8vw,50px);color:#3b2612;line-height:1.12}
-.hero .scroll .title em{font-style:italic;color:#8f1218}
+.hero .scroll .title{font-size:clamp(32px,3.8vw,50px);font-weight:400;color:#6a4419;line-height:1.14;letter-spacing:.005em}
+.hero .scroll .title em{font-style:italic;font-weight:600;font-size:1.12em;padding:0 .06em;background:linear-gradient(180deg,#c9932f,#8a5a12 60%,#b07a22);-webkit-background-clip:text;background-clip:text;color:transparent}
 .hero .scroll .rule{margin:24px auto}
 .hero .scroll p.lede{font-size:clamp(18.5px,1.6vw,21px);font-style:italic;color:#5a3d1c;margin:0 0 26px}
 .story-link{display:inline-flex;align-items:center;gap:10px;font-family:var(--caps);font-size:13px;letter-spacing:.2em;text-transform:uppercase;text-decoration:none;
   color:#8f1218;padding:12px 4px;border-bottom:1px solid rgba(143,18,24,.35);transition:gap .3s,border-color .3s}
 .story-link:hover{gap:16px;border-color:#8f1218}
+@media (max-width:420px){.story-link{font-size:11.5px;letter-spacing:.12em;gap:8px;white-space:nowrap}}
 
 /* ---------- melhores momentos ---------- */
 .sec-head .gold{font-family:var(--script);font-weight:400;font-size:clamp(58px,9vw,104px);line-height:1.1;margin:6px 0 0}
@@ -151,7 +152,7 @@
     <div class="sec-head center reveal">
       <p class="eyebrow">Álbum do reino</p>
       <h2 class="gold">Melhores momentos</h2>
-      <p>Pequenos pedaços de um dia encantado, guardados para sempre.</p>
+      <p>Pequenos pedaços de um ano encantado, guardados para sempre.</p>
     </div>
     <div id="album"></div>
   </section>
