@@ -466,25 +466,40 @@ body.kiosk .stage.v{height:min(76vh,900px)}
     }).catch(e => { console.warn("Drive foto:", e); if (current === token) tip.textContent = "Não foi possível preparar esta foto agora. Tente de novo em instantes."; });
   }
   bindShare($("#view"), () => current?.blob);
-  $("#vDel").onclick = async () => {
+  // apagar: primeiro toque pede confirmação no próprio botão (sem janelinha do navegador)
+  let armT;
+  const delBtn = $("#vDel"), DEL_LABEL = "Apagar minha foto";
+  const disarm = () => { clearTimeout(armT); delete delBtn.dataset.armed; delBtn.textContent = DEL_LABEL; };
+  $("#view").addEventListener("close", disarm);
+  delBtn.onclick = async () => {
     const cur = current, tip = $("#view .tip"); if (!cur) return;
-    if (cur.local) {   // ainda não foi para o álbum: apaga só daqui
-      if (!confirm("Apagar esta foto?")) return;
-      await DB.del(cur.local.id); $("#view").close(); renderMine(); return;
+    if (!delBtn.dataset.armed) {
+      delBtn.dataset.armed = 1; delBtn.textContent = "Toque de novo para apagar";
+      tip.textContent = cur.local ? "" : "A foto sai do álbum da festa e deste aparelho.";
+      armT = setTimeout(() => { disarm(); tip.textContent = ""; }, 5000); return;
     }
+    disarm();
+    if (cur.local) { await DB.del(cur.local.id); $("#view").close(); renderMine(); return; }
     const rec = cur.own; if (!rec) return;
-    if (!confirm("Apagar esta foto? Ela sai do álbum da festa e deste aparelho.")) return;
     if (!rec.token) { tip.textContent = "Esta foto foi enviada antes desta opção existir. Apague direto na pasta do Drive."; return; }
-    tip.textContent = "Apagando…"; $("#vDel").disabled = true;
+    tip.textContent = "Apagando…"; delBtn.disabled = true;
+    let txt = "";
     try {
       const res = await fetch(CFG.driveUrl, { method: "POST", headers: { "Content-Type": "text/plain;charset=utf-8" },
         body: JSON.stringify({ key: CFG.driveKey, action: "delete", id: cur.id, token: rec.token }) });
-      const txt = (await res.text()).trim();
-      if (txt !== "ok") throw new Error(txt.slice(0, 160));
+      txt = (await res.text()).trim();
+    } catch (e) { console.warn("Drive apagar:", e); tip.textContent = "Sem conexão com o álbum agora. Tente de novo em instantes."; delBtn.disabled = false; return; }
+    delBtn.disabled = false;
+    if (txt === "ok") {
       await DB.del(rec.id); if (remote) remote = remote.filter(x => x.id !== cur.id);
-      $("#view").close(); renderMine();
-    } catch (e) { console.warn("Drive apagar:", e); tip.textContent = "Não foi possível apagar agora. Tente de novo em instantes."; }
-    finally { $("#vDel").disabled = false; }
+      $("#view").close(); renderMine(); return;
+    }
+    console.warn("Drive apagar:", txt);
+    tip.textContent = txt === "negado"
+      ? "Esta foto subiu antes da atualização do script do Google, então não pode ser apagada pelo site. Apague direto na pasta do Drive."
+      : /^ok:/.test(txt) || /^<!doctype|<html/i.test(txt) || txt === "Espelho Mágico da Cecília: online"
+        ? "O script do Google ainda está na versão antiga. Publique a nova versão em Implantar → Gerenciar implantações."
+        : "Não deu para apagar: " + txt.slice(0, 140);
   };
   $$("dialog").forEach(d => d.addEventListener("click", e => { if (e.target === d || e.target.closest("[data-close]")) d.close(); }));
 
