@@ -401,7 +401,7 @@ body.kiosk .stage.v{height:min(76vh,900px)}
       ...local.filter(f => !shared || f.drive !== "ok").map(f => { const u = URL.createObjectURL(f.blob); urls.push(u); return { local: f, src: u, wait: shared }; }),
       ...(remote || []).map(x => ({ id: x.id, src: thumb(x.id, 600) })),
     ];
-    $("#mineTitle").textContent = "Suas fotos";
+    $("#mineTitle").textContent = shared ? "Fotos da festa no palácio" : "Suas fotos";
     $("#mineNote").textContent = shared ? "Todas as fotos tiradas na moldura durante a festa. Toque numa foto para compartilhar ou salvar."
       : CFG.driveUrl ? "Ficam neste aparelho e também vão para o álbum da festa. Toque para compartilhar ou salvar." : "Guardadas só neste aparelho. Toque para baixar ou compartilhar.";
     $("#mine").hidden = !items.length;

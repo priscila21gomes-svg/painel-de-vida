@@ -17,7 +17,7 @@ pequeno script do Google Apps Script (`Code.gs`), que roda na conta Google de qu
 As fotos também continuam salvas no aparelho do convidado. Se a internet cair, o site
 tenta enviar de novo quando a conexão voltar ou na próxima vez que a página for aberta.
 
-## Carrossel "Suas fotos"
+## Carrossel "Fotos da festa no palácio"
 O script também lista as fotos da pasta (`?list=1`) para o carrossel da página do Espelho Mágico
 e devolve cada foto (`?id=...`) para os convidados compartilharem ou salvarem. Para isso, as fotos
 da pasta ficam visíveis para quem tiver o link. Depois de trocar o código do script, publique uma
