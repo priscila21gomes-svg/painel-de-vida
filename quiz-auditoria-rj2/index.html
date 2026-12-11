@@ -101,8 +101,6 @@ td{padding:9px 10px;border-bottom:1px solid var(--bd);vertical-align:top}
 .hide{display:none}
 @media(max-width:600px){.kpis{grid-template-columns:repeat(2,minmax(0,1fr))}.rm{width:100px}.startg{grid-template-columns:1fr}.masc{width:140px;margin:0 auto;order:-1}.belt{gap:2px}.lb{padding:10px 14px 18px}.lh{padding:14px 14px 0}}
 @media(prefers-reduced-motion:reduce){.bx{transition:none}}
-#printArea{display:none}
-@media print{@page{size:A4 landscape;margin:0}body>*:not(#printArea){display:none!important}#printArea{display:block}#printArea img{display:block;width:100%;height:auto;page-break-after:always;break-after:page}}
 </style>
 </head>
 <body>
@@ -143,7 +141,6 @@ td{padding:9px 10px;border-bottom:1px solid var(--bd);vertical-align:top}
   <section class="hide" id="adm"><div class="label"><div class="lh"><span>MODO ADM · LIDERANÇA</span><span><a class="tag" href="#" id="lo">Sair</a> <a class="tag" href="#">Voltar ao quiz</a></span></div><div class="lb" id="admbody"></div></div></section>
   <p class="foot"><a href="#adm">Modo ADM</a></p>
 </main>
-<div id="printArea" aria-hidden="true"></div>
 
 <script>
 {
@@ -216,7 +213,7 @@ function result(){
   $("res").innerHTML=`<div class="label"><div class="lh"><span>${esc(name)}${' · Turno '+esc(mat)}</span><span class="tag">${esc(when)}</span></div><div class="lb">
   <div class="score"><img class="rm" alt="" src="${M[pct===100?'trofeu':pass?'acenando':pct>=50?'nervoso':'bravo']}"><div class="big">${pct}%</div><div class="stamp ${pass?'ok':'bad'}">${pass?'APROVADO':'PRECISA MELHORAR'}</div></div>
   <p><strong>${n} de ${order.length} acertos.</strong> ${pass?'Você atingiu a meta de 80%. Agora o compromisso é na bancada: 1 pacote = 1 bipe = 1 conferência, nada de rebipar, segregar missort na hora e comunicar todo desvio ao líder ou ao log.':'Você ficou abaixo da meta de 80% e <strong>precisa melhorar</strong> em alguns pontos. Revise abaixo as situações que errou e o impacto de cada uma; o seu líder vai conversar com você para tirar as dúvidas.'}</p>
-  <div class="row"><button class="btn or" id="again">Refazer quiz</button><button class="btn gh" id="cert">Baixar certificado</button><button class="btn gh" id="copy">Copiar resultado</button><span id="cmsg" class="note" aria-live="polite"></span></div>
+  <div class="row"><button class="btn or" id="again">Refazer quiz</button><button class="btn gh" id="copy">Copiar resultado</button><span id="cmsg" class="note" aria-live="polite"></span></div>
   <p class="note" id="smsg" aria-live="polite">Registrando seu resultado…</p>
   ${miss.length?`<h2 style="margin-top:28px">Situações para revisar (${miss.length})</h2>`+miss.map(x=>`<div class="miss"><h3>${esc(x.q.q)}</h3><p>Sua resposta: <span style="color:var(--bad)">${esc(x.q.o[x.a.k])}</span></p><p>Correta: <span style="color:var(--ok)">${esc(x.q.o[x.q.a])}</span></p><div class="imp" style="margin-top:8px"><strong>Se não fizer, o impacto é</strong>${esc(x.q.i)}</div></div>`).join(''):'<p class="note">Nenhum erro. Excelente!</p>'}
   </div></div>`;
@@ -224,7 +221,6 @@ function result(){
   save({nome:name,turno:mat,ts:Date.now(),acertos:n,total:order.length,pct,erros:order.map((q,i)=>({i,a:ans[i],q})).filter(x=>!x.a.ok).map(x=>({i:x.i,e:x.q.o[x.a.k]}))})
     .then(()=>{$("smsg").textContent='Resultado registrado.'}).catch(()=>{$("smsg").textContent='Não foi possível registrar seu resultado. Envie um print desta tela ao seu líder.'});
   $("again").addEventListener('click',()=>{$("res").classList.add('hide');$("start").classList.remove('hide');boxes.forEach(b=>b.className='bx');window.scrollTo({top:0})});
-  const tsCert=Date.now();$("cert").addEventListener('click',e=>baixarCert(name,mat,tsCert,e.currentTarget));
   $("copy").addEventListener('click',async()=>{try{await navigator.clipboard.writeText(txt);$("cmsg").textContent='Copiado. Cole e envie ao seu líder.'}catch(e){$("cmsg").textContent='Não foi possível copiar; envie um print desta tela.'}});
   window.scrollTo({top:0,behavior:'smooth'});
 }
@@ -232,61 +228,6 @@ $("go").addEventListener('click',start);
 $("nome").addEventListener('keydown',e=>{if(e.key==='Enter'&&!$("go").disabled)start()});
 $("opts").addEventListener('click',e=>{const b=e.target.closest('.opt');if(b)pick(+b.dataset.k)});
 $("next").addEventListener('click',()=>{if(cur<order.length-1){cur++;show()}else result()});
-/* ---------- certificado ---------- */
-const MIN=new Set(["de","da","do","das","dos","e"]);
-const nomeBonito=s=>String(s).trim().toLowerCase().split(/\s+/).map((w,i)=>i&&MIN.has(w)?w:w.charAt(0).toUpperCase()+w.slice(1)).join(" ");
-const dataLonga=t=>new Date(t).toLocaleDateString('pt-BR',{day:'numeric',month:'long',year:'numeric'});
-let trofeuImg=null;
-const loadImg=src=>new Promise((ok,no)=>{const i=new Image();i.onload=()=>ok(i);i.onerror=no;i.src=src});
-async function certCanvas(nome,turno,ts){
-  try{await Promise.all(['400 30px Lato','700 30px Lato','900 30px Lato'].map(f=>document.fonts.load(f)))}catch(e){}
-  if(!trofeuImg)trofeuImg=await loadImg(M.trofeu);
-  const W=1754,H=1240,c=document.createElement('canvas');c.width=W;c.height=H;const x=c.getContext('2d');
-  const OR="#ee4d2d",INK="#222",MU="#5f5f5f";
-  x.fillStyle="#fff";x.fillRect(0,0,W,H);
-  x.fillStyle=OR;x.fillRect(0,0,W,150);
-  x.fillStyle="#fff1ec";x.fillRect(0,H-70,W,70);
-  x.strokeStyle=OR;x.lineWidth=4;x.strokeRect(40,190,W-80,H-300);
-  x.fillStyle="#fff";x.font="700 34px Lato, sans-serif";x.textBaseline="middle";x.fillText("SOC-RJ02 · Treinamento",90,75);
-  x.textAlign="right";x.fillText("Auditoria de Processos",W-90,75);x.textAlign="left";
-  const L=130,R=1100;
-  x.fillStyle=OR;x.font="900 92px Lato, sans-serif";x.textBaseline="alphabetic";x.fillText("Certificado",L,360);
-  x.fillStyle=INK;x.font="700 46px Lato, sans-serif";x.fillText("de Participação",L,425);
-  x.fillStyle=MU;x.font="400 36px Lato, sans-serif";x.fillText("Certificamos que",L,535);
-  const nm=nomeBonito(nome);let fs=86;x.font=`900 ${fs}px Lato, sans-serif`;
-  while(x.measureText(nm).width>R-L&&fs>44){fs-=2;x.font=`900 ${fs}px Lato, sans-serif`}
-  x.fillStyle=INK;x.fillText(nm,L,535+fs+20);
-  x.fillStyle=OR;x.fillRect(L,535+fs+48,Math.min(x.measureText(nm).width,R-L),6);
-  const corpo=`do turno ${turno}, participou do Treinamento de Auditoria de Processos da SOC-RJ02 e concluiu o quiz de 15 situações práticas sobre indicadores, auditorias, boas práticas e postura do auditor.`;
-  x.fillStyle=MU;x.font="400 36px Lato, sans-serif";
-  let y=535+fs+120,line="";
-  for(const w of corpo.split(" ")){const t=line?line+" "+w:w;if(x.measureText(t).width>R-L){x.fillText(line,L,y);y+=52;line=w}else line=t}
-  x.fillText(line,L,y);
-  const sy=H-190;
-  x.fillStyle=INK;x.font="700 32px Lato, sans-serif";x.fillText(dataLonga(ts),L,sy);
-  x.fillStyle=MU;x.font="400 26px Lato, sans-serif";x.fillText("Data de conclusão",L,sy+40);
-  x.strokeStyle=INK;x.lineWidth=2;x.beginPath();x.moveTo(720,sy+5);x.lineTo(1180,sy+5);x.stroke();
-  x.fillStyle=MU;x.textAlign="center";x.fillText("Liderança SOC-RJ02",950,sy+40);x.textAlign="left";
-  const ih=560,iw=trofeuImg.width*ih/trofeuImg.height;x.drawImage(trofeuImg,W-100-iw,H-130-ih,iw,ih);
-  return c;
-}
-const certFile=n=>"certificado-"+norm(n).replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"")+".png";
-async function baixarCert(nome,turno,ts,btn){
-  const old=btn.textContent;btn.disabled=true;btn.textContent="Gerando…";
-  try{const c=await certCanvas(nome,turno,ts);const blob=await new Promise(r=>c.toBlob(r,"image/png"));
-    const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=certFile(nome);document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),4000);
-    btn.textContent="Certificado baixado"}
-  catch(e){btn.textContent="Não foi possível gerar"}
-  setTimeout(()=>{btn.textContent=old;btn.disabled=false},2500);
-}
-async function imprimirCerts(lista,btn){
-  const old=btn.textContent;btn.disabled=true;
-  const pa=$("printArea");pa.innerHTML="";
-  try{for(let i=0;i<lista.length;i++){btn.textContent=`Gerando ${i+1} de ${lista.length}…`;const c=await certCanvas(lista[i].nome,lista[i].turno,lista[i].ts);const im=new Image();im.alt="";im.src=c.toDataURL("image/jpeg",0.9);pa.appendChild(im)}
-    await Promise.all([...pa.images].map(i=>i.decode().catch(()=>{})));
-    btn.textContent=old;btn.disabled=false;window.print();}
-  catch(e){btn.textContent="Não foi possível gerar";setTimeout(()=>{btn.textContent=old;btn.disabled=false},2500)}
-}
 /* ---------- registro (Supabase) e modo ADM ---------- */
 const SB="https://jrmsuadzmbcbofapajsp.supabase.co",KEY="sb_publishable_5MSCCfE_KtBAv7li3EE__g_senwB9HD";
 const H={apikey:KEY,"Content-Type":"application/json"};
@@ -346,7 +287,7 @@ function drawAdm(){
   const op=Q.map((q,i)=>{let e=0;const w={};ppl.forEach(r=>{const x=(r.erros||[]).find(z=>z.i===i);if(x){e++;w[x.e]=(w[x.e]||0)+1}});const top=Object.entries(w).sort((a,b)=>b[1]-a[1])[0];return{i,q,e,p:ppl.length?Math.round(e/ppl.length*100):0,top}}).sort((a,b)=>b.p-a.p||a.i-b.i);
   const chips=["Todos","T1","T2","T3"].map(t=>`<button class="chip${t===fT?' on':''}" data-t="${t}">${t==="Todos"?"Todos os turnos":t}</button>`).join('');
   $("admbody").innerHTML=`
-  <div class="shrow"><div class="chips">${chips}</div><div class="row" style="margin:0"><button class="btn gh sm" id="rf">Atualizar</button>${ppl.length?`<button class="btn or sm" id="certAll">Certificados (${ppl.length})</button>`:''}</div></div>
+  <div class="shrow"><div class="chips">${chips}</div><button class="btn gh sm" id="rf">Atualizar</button></div>
   ${!rows.length?'<p class="note" style="margin-top:16px">Ainda não há respostas registradas.</p>':''}
   <div class="kpis">
     <div class="k"><b>${ppl.length}</b><span>colaboradores</span></div>
@@ -366,14 +307,12 @@ function drawAdm(){
   <div class="ops">${op.map(o=>`<div class="op"><div class="opt2"><span class="qn">${o.i+1}</span><div><div class="qt">${esc(o.q.q)}</div>${o.top?`<div class="small">Resposta errada mais escolhida: “${esc(o.top[0])}” (${o.top[1]})</div>`:''}</div><b class="pc">${o.p}%</b></div><div class="bar"><i style="width:${o.p}%"></i></div></div>`).join('')}</div>
   <div class="shrow"><h3 class="sh">Todas as respostas (${all.length})</h3>${all.length?'<button class="btn gh sm" id="cpCsv">Copiar planilha</button>':''}</div>
   ${all.length?`<div class="scroll"><table><thead><tr><th>Nome</th><th>Turno</th><th>Data</th><th class="n">Acertos</th><th class="n">Nota</th><th>Resultado</th><th></th></tr></thead><tbody>
-  ${all.map(r=>`<tr><td>${esc(r.nome)}</td><td>${esc(r.turno)}</td><td>${fmt(r.ts)}</td><td class="n">${r.acertos}/${r.total}</td><td class="n ${r.pct>=80?'okc':'bad'}">${r.pct}%</td><td>${r.pct>=80?'Aprovado':'Reciclagem'}</td><td style="white-space:nowrap"><button class="lnk cer" data-k="${all.indexOf(r)}">Certificado</button> <button class="lnk del" data-id="${esc(r.id)}">Apagar</button></td></tr>`).join('')}</tbody></table></div>`:''}
+  ${all.map(r=>`<tr><td>${esc(r.nome)}</td><td>${esc(r.turno)}</td><td>${fmt(r.ts)}</td><td class="n">${r.acertos}/${r.total}</td><td class="n ${r.pct>=80?'okc':'bad'}">${r.pct}%</td><td>${r.pct>=80?'Aprovado':'Reciclagem'}</td><td><button class="lnk del" data-id="${esc(r.id)}">Apagar</button></td></tr>`).join('')}</tbody></table></div>`:''}
   <p class="note" id="amsg" aria-live="polite"></p>`;
   const cp=async(t,m)=>{try{await navigator.clipboard.writeText(t);$("amsg").textContent=m}catch(e){$("amsg").textContent='Não foi possível copiar.'}};
   $("admbody").querySelectorAll('.chip').forEach(b=>b.addEventListener('click',()=>{fT=b.dataset.t;drawAdm()}));
   if($("cpRec"))$("cpRec").addEventListener('click',()=>cp("Nome\tTurno\tNota\tData\n"+rec.map(r=>[r.nome,r.turno,r.pct+'%',fmt(r.ts)].join('\t')).join('\n'),'Lista copiada. Cole numa planilha ou mensagem.'));
   if($("cpCsv"))$("cpCsv").addEventListener('click',()=>cp("Nome\tTurno\tData\tAcertos\tTotal\tNota\tResultado\tSituações erradas\n"+all.map(r=>[r.nome,r.turno,fmt(r.ts),r.acertos,r.total,r.pct+'%',r.pct>=80?'Aprovado':'Reciclagem',(r.erros||[]).map(x=>x.i+1).join(' ')].join('\t')).join('\n'),'Planilha copiada. Cole no Excel ou Google Sheets.'));
-  if($("certAll"))$("certAll").addEventListener('click',e=>imprimirCerts(ppl.slice().sort((a,b)=>a.turno.localeCompare(b.turno)||norm(a.nome).localeCompare(norm(b.nome))),e.currentTarget));
-  $("admbody").querySelectorAll('.cer').forEach(b=>b.addEventListener('click',()=>{const r=all[+b.dataset.k];baixarCert(r.nome,r.turno,r.ts,b)}));
   $("admbody").querySelectorAll('.del').forEach(b=>b.addEventListener('click',async()=>{if(b.dataset.c!=='1'){b.dataset.c='1';b.textContent='Confirmar';return}b.disabled=true;try{await rpc('quiz_aud_apagar',{p_login:cred.l,p_senha:cred.s,p_id:b.dataset.id});await loadAdm()}catch(e){$("amsg").textContent='Não foi possível apagar.';b.disabled=false}}));
   $("rf").addEventListener('click',loadAdm);
 }
