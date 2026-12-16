@@ -103,6 +103,40 @@ const fmtLonga = (iso) => fromISO(iso).toLocaleDateString("pt-BR", { weekday: "l
 const horario = (e) => (e.horaInicio ? `${e.horaInicio}${e.horaFim ? " - " + e.horaFim : ""}` : "");
 const ordenarEventos = (a, b) => (a.data + (a.horaInicio || "99")).localeCompare(b.data + (b.horaInicio || "99"));
 
+// ---------- conflito de horário ----------
+const minutos = (h) => { const [a, b] = h.split(":").map(Number); return a * 60 + b; };
+// Evento sem horário = dia inteiro. Sem hora de fim, conta 1 hora.
+function intervalo(e) {
+  const ini = minutos(e.horaInicio);
+  const fim = e.horaFim ? minutos(e.horaFim) : ini + 60;
+  return [ini, Math.max(fim, ini + 1)];
+}
+function conflitosDoEvento(ev, eventos) {
+  const mesmoDia = eventos.filter((o) => o.id !== ev.id && o.data === ev.data);
+  if (!ev.horaInicio) return mesmoDia; // dia inteiro: qualquer evento no dia conflita
+  const [a, b] = intervalo(ev);
+  return mesmoDia.filter((o) => {
+    if (!o.horaInicio) return true; // o dia já está reservado por um evento de dia inteiro
+    const [c, d] = intervalo(o);
+    return a < d && c < b;
+  }).sort(ordenarEventos);
+}
+function problemaDoEvento(ev, eventos) {
+  if (ev.horaFim && !ev.horaInicio) return { erro: "Informe também o horário de início." };
+  if (ev.horaInicio && ev.horaFim && minutos(ev.horaFim) <= minutos(ev.horaInicio)) return { erro: "O horário de fim precisa ser depois do início." };
+  if (!ev.data) return null;
+  const conflitos = conflitosDoEvento(ev, eventos);
+  if (conflitos.length === 0) return null;
+  const temDiaInteiro = conflitos.some((o) => !o.horaInicio);
+  const titulo = !ev.horaInicio
+    ? "Não dá para marcar um evento de dia inteiro: já existe evento nesse dia."
+    : temDiaInteiro
+      ? "Esse dia já está reservado por um evento de dia inteiro."
+      : "Conflito de horário com outro evento.";
+  return { erro: titulo, conflitos };
+}
+const podeExcluirEvento = (ev, usuario) => !ev.criadoPor || ev.criadoPor === usuario;
+
 function urgencia(prazo) {
   if (!prazo) return null;
   const diff = Math.round((fromISO(prazo) - fromISO(hojeISO())) / 86400000);
@@ -121,11 +155,10 @@ function estadoInicial() {
   const ano = agora.getFullYear();
   const mes = agora.getMonth();
   const dia = (d, m = mes) => toISO(new Date(ano, m, d));
-  const ev = (d, titulo, tipo, horaInicio = "", horaFim = "", descricao = "", m) => ({ id: uid(), titulo, data: dia(d, m), horaInicio, horaFim, tipo, descricao, responsavel: "", local: "" });
+  const ev = (d, titulo, tipo, horaInicio = "", horaFim = "", descricao = "", m) => ({ id: uid(), titulo, data: dia(d, m), horaInicio, horaFim, tipo, descricao, responsavel: "", local: "", criadoPor: "Priscila Nascimento" });
   const pasta = (nome, cor, destaque, descricao) => ({ id: uid(), nome, cor, destaque, descricao, ilustracao: ilustracaoPadrao(nome), link: "", arquivos: [] });
 
   return {
-    usuario: "Priscila Nascimento",
     membros: [{ id: uid(), nome: "Priscila Nascimento" }],
     eventos: [
       ev(1, "Planejamento do mês", "treinamento", "09:00", "10:00"),
@@ -304,12 +337,16 @@ function SelectResponsavel({ value, onChange, membros, vazio = "Sem responsável
 }
 
 // ---------- modais de formulário ----------
-function ModalEvento({ evento, membros, onSalvar, onExcluir, onFechar }) {
+function ModalEvento({ evento, membros, eventos, usuario, onSalvar, onExcluir, onFechar }) {
   const [f, setF] = useState(evento);
+  const [tentou, setTentou] = useState(false);
   const set = (k, v) => setF((x) => ({ ...x, [k]: v }));
+  const problema = problemaDoEvento(f, eventos);
+  const podeExcluir = podeExcluirEvento(evento, usuario);
   const salvar = (e) => {
     e.preventDefault();
-    if (!f.titulo.trim() || !f.data) return;
+    setTentou(true);
+    if (!f.titulo.trim() || !f.data || problema) return;
     onSalvar({ ...f, titulo: f.titulo.trim() });
   };
   return (
@@ -334,11 +371,31 @@ function ModalEvento({ evento, membros, onSalvar, onExcluir, onFechar }) {
           <Campo label="Responsável"><SelectResponsavel value={f.responsavel} onChange={(v) => set("responsavel", v)} membros={membros} /></Campo>
           <Campo label="Local"><Input value={f.local} onChange={(e) => set("local", e.target.value)} placeholder="Ex: Hub Recife, online..." /></Campo>
         </div>
+        <p className="text-xs -mt-1" style={{ color: S.tintaSuave }}>Sem horário de início, o evento ocupa o dia inteiro.</p>
         <Campo label="Descrição"><TextArea rows={2} value={f.descricao} onChange={(e) => set("descricao", e.target.value)} placeholder="Detalhes, público, observações..." /></Campo>
-        <div className="flex items-center justify-between mt-2">
-          {!evento.novo ? <button type="button" onClick={() => onExcluir(f.id)} className="text-sm font-semibold flex items-center gap-1.5" style={{ color: "#D32F2F" }}><Trash2 size={15} /> Excluir</button> : <span />}
-          <BotaoPrimario type="submit"><Check size={16} /> Salvar</BotaoPrimario>
+        {problema && (
+          <div role="alert" className="rounded-xl px-3.5 py-3 text-sm" style={{ background: "#FBE4E0", color: "#A8402B", border: "1px solid #F3C4BA" }}>
+            <p className="font-semibold flex items-center gap-1.5"><Clock size={15} /> {problema.erro}</p>
+            {problema.conflitos && (
+              <ul className="mt-1.5 flex flex-col gap-0.5">
+                {problema.conflitos.map((o) => (
+                  <li key={o.id} className="text-xs">• {o.titulo} — {o.horaInicio ? horario(o) : "dia inteiro"}{o.responsavel ? ` · ${o.responsavel}` : ""}</li>
+                ))}
+              </ul>
+            )}
+            {problema.conflitos && <p className="text-xs mt-1.5">Escolha outro dia ou horário para salvar.</p>}
+          </div>
+        )}
+        {tentou && !f.titulo.trim() && <p className="text-xs" style={{ color: "#A8402B" }}>Dê um título ao evento.</p>}
+        <div className="flex items-center justify-between gap-3 mt-2">
+          {evento.novo ? <span /> : podeExcluir ? (
+            <button type="button" onClick={() => onExcluir(f.id)} className="text-sm font-semibold flex items-center gap-1.5" style={{ color: "#D32F2F" }}><Trash2 size={15} /> Excluir</button>
+          ) : (
+            <p className="text-xs" style={{ color: S.tintaSuave }}>Criado por <b>{evento.criadoPor}</b>. Só essa pessoa pode excluir.</p>
+          )}
+          <button type="submit" disabled={!!problema} className="inline-flex items-center justify-center gap-2 rounded-full px-4 py-2 text-sm font-semibold shrink-0 disabled:cursor-not-allowed" style={{ background: problema ? "#D9CFC6" : S.laranja, color: "#fff" }}><Check size={16} /> Salvar</button>
         </div>
+        {!evento.novo && evento.criadoPor && podeExcluir && <p className="text-xs -mt-1" style={{ color: S.tintaSuave }}>Criado por você.</p>}
       </form>
     </Modal>
   );
@@ -1406,8 +1463,41 @@ const ABAS = [
   { id: "ideias", label: "Ideias e Sugestões", icon: Lightbulb },
 ];
 
+// Quem está usando este navegador. Fica só neste aparelho (não vai para os
+// dados compartilhados), para que cada pessoa do comitê seja ela mesma.
+const USUARIO_KEY = "comite-eventos:usuario";
+function lerUsuarioLocal() {
+  try { return localStorage.getItem(USUARIO_KEY) || ""; } catch { return ""; }
+}
+const semUsuario = (st) => { if (!st) return st; const { usuario, ...resto } = st; return resto; };
+
+function ModalIdentidade({ membros, atual, onEscolher, onFechar }) {
+  const [nome, setNome] = useState("");
+  const enviar = (e) => { e.preventDefault(); if (nome.trim()) onEscolher(nome.trim()); };
+  return (
+    <Modal titulo="Quem é você?" onFechar={onFechar} largura={420}>
+      <p className="text-sm mb-3" style={{ color: S.tintaSuave }}>Escolha seu nome. Ele marca os eventos que você cria — só quem criou um evento pode excluí-lo.</p>
+      <div className="flex flex-col gap-1.5 mb-4">
+        {membros.map((m) => (
+          <button key={m.id} onClick={() => onEscolher(m.nome)} className="flex items-center gap-2.5 rounded-xl px-3 py-2 text-left text-sm hover:bg-orange-50" style={{ border: `1px solid ${m.nome === atual ? S.laranja : S.linha}`, color: S.tinta }}>
+            <Avatar nome={m.nome} /> {m.nome}
+          </button>
+        ))}
+      </div>
+      <form onSubmit={enviar} className="flex gap-2">
+        <Input value={nome} onChange={(e) => setNome(e.target.value)} placeholder="Ou digite seu nome" className="flex-1 min-w-0" />
+        <BotaoPrimario type="submit">Entrar</BotaoPrimario>
+      </form>
+    </Modal>
+  );
+}
+
 export default function ComiteEventos() {
   const [state, setState] = useState(null);
+  const [usuario, setUsuario] = useState(lerUsuarioLocal);
+  const [pedirNome, setPedirNome] = useState(() => !lerUsuarioLocal());
+  const usuarioRef = useRef(usuario);
+  usuarioRef.current = usuario;
   const [aba, setAba] = useState("visao");
   const [salvando, setSalvando] = useState(false);
   const [busca, setBusca] = useState("");
@@ -1419,7 +1509,7 @@ export default function ComiteEventos() {
   useEffect(() => {
     carregarComite().then((salvo) => {
       const base = estadoInicial();
-      setState(salvo ? { ...base, ...salvo } : base);
+      setState(semUsuario(salvo ? { ...base, ...salvo } : base));
     });
   }, []);
 
@@ -1428,7 +1518,7 @@ export default function ComiteEventos() {
     if (!sincronizaNaNuvem) return;
     const aoFocar = () => {
       if (document.visibilityState !== "visible" || salvarTimer.current) return;
-      carregarComite().then((salvo) => salvo && setState((s) => ({ ...s, ...salvo })));
+      carregarComite().then((salvo) => salvo && setState((s) => semUsuario({ ...s, ...salvo })));
     };
     document.addEventListener("visibilitychange", aoFocar);
     return () => document.removeEventListener("visibilitychange", aoFocar);
@@ -1436,7 +1526,8 @@ export default function ComiteEventos() {
 
   const update = useCallback((fn) => {
     setState((prev) => {
-      const next = typeof fn === "function" ? fn(prev) : fn;
+      // as funções de atualização enxergam o usuário deste navegador, mas ele não é salvo nos dados compartilhados
+      const next = semUsuario(typeof fn === "function" ? fn({ ...prev, usuario: usuarioRef.current }) : fn);
       setSalvando(true);
       clearTimeout(salvarTimer.current);
       salvarTimer.current = setTimeout(() => {
@@ -1448,7 +1539,7 @@ export default function ComiteEventos() {
 
   const novoEvento = useCallback((data) => setModalEvento({ id: uid(), titulo: "", data, horaInicio: "", horaFim: "", tipo: "reuniao", descricao: "", responsavel: "", local: "", novo: true }), []);
   const abrirEvento = useCallback((e) => setModalEvento(e), []);
-  const novaDemanda = useCallback(() => setModalDemanda({ id: uid(), titulo: "", descricao: "", responsavel: "", solicitante: state?.usuario || "", prazo: "", status: "a-fazer", prioridade: "media", eventoId: "", criadaEm: hojeISO(), novo: true }), [state?.usuario]);
+  const novaDemanda = useCallback(() => setModalDemanda({ id: uid(), titulo: "", descricao: "", responsavel: "", solicitante: usuario, prazo: "", status: "a-fazer", prioridade: "media", eventoId: "", criadaEm: hojeISO(), novo: true }), [usuario]);
   const abrirDemanda = useCallback((d) => setModalDemanda(d), []);
   const irParaPasta = useCallback((id) => { setPastaAberta(id); setAba("materiais"); }, []);
 
@@ -1465,10 +1556,15 @@ export default function ComiteEventos() {
 
   const salvarEvento = (ev) => {
     const { novo, ...limpo } = ev;
-    update((s) => ({ ...s, eventos: novo ? [...s.eventos, limpo] : s.eventos.map((x) => (x.id === ev.id ? limpo : x)) }));
+    if (problemaDoEvento(limpo, state.eventos)) return; // nunca grava um evento em conflito
+    const evento = novo ? { ...limpo, criadoPor: usuario || "" } : limpo;
+    update((s) => ({ ...s, eventos: novo ? [...s.eventos, evento] : s.eventos.map((x) => (x.id === ev.id ? evento : x)) }));
     setModalEvento(null);
   };
   const excluirEvento = (id) => {
+    const ev = state.eventos.find((x) => x.id === id);
+    if (!ev) return;
+    if (!podeExcluirEvento(ev, usuario)) { window.alert(`Só ${ev.criadoPor} pode excluir este evento.`); return; }
     if (!window.confirm("Excluir este evento?")) return;
     update((s) => ({ ...s, eventos: s.eventos.filter((x) => x.id !== id) }));
     setModalEvento(null);
@@ -1483,20 +1579,24 @@ export default function ComiteEventos() {
     update((s) => ({ ...s, demandas: s.demandas.filter((x) => x.id !== id) }));
     setModalDemanda(null);
   };
-  const trocarUsuario = () => {
-    const nome = window.prompt("Seu nome (usado em “Minhas demandas” e nas ideias):", state.usuario || "");
-    if (nome === null) return;
-    const n = nome.trim();
-    update((s) => ({ ...s, usuario: n, membros: n && !s.membros.some((m) => m.nome === n) ? [...s.membros, { id: uid(), nome: n }] : s.membros }));
+  const trocarUsuario = () => setPedirNome(true);
+  const escolherUsuario = (n) => {
+    try { localStorage.setItem(USUARIO_KEY, n); } catch { /* navegador sem armazenamento: vale só nesta visita */ }
+    setUsuario(n);
+    usuarioRef.current = n;
+    if (!state.membros.some((m) => m.nome === n)) update((s) => ({ ...s, membros: [...s.membros, { id: uid(), nome: n }] }));
+    setPedirNome(false);
   };
 
+  const st = { ...state, usuario }; // dados compartilhados + quem está usando este navegador
+
   const conteudo = {
-    visao: <AbaVisaoGeral state={state} onNovoEvento={novoEvento} onAbrirEvento={abrirEvento} irParaPasta={irParaPasta} />,
-    calendario: <AbaCalendario state={state} onNovoEvento={novoEvento} onAbrirEvento={abrirEvento} />,
-    materiais: <AbaMateriais state={state} update={update} pastaAberta={pastaAberta} setPastaAberta={setPastaAberta} busca={busca} />,
-    demandas: <AbaDemandas state={state} update={update} abrirDemanda={abrirDemanda} busca={busca} />,
-    passos: <AbaPassos state={state} update={update} />,
-    ideias: <AbaIdeias state={state} update={update} />,
+    visao: <AbaVisaoGeral state={st} onNovoEvento={novoEvento} onAbrirEvento={abrirEvento} irParaPasta={irParaPasta} />,
+    calendario: <AbaCalendario state={st} onNovoEvento={novoEvento} onAbrirEvento={abrirEvento} />,
+    materiais: <AbaMateriais state={st} update={update} pastaAberta={pastaAberta} setPastaAberta={setPastaAberta} busca={busca} />,
+    demandas: <AbaDemandas state={st} update={update} abrirDemanda={abrirDemanda} busca={busca} />,
+    passos: <AbaPassos state={st} update={update} />,
+    ideias: <AbaIdeias state={st} update={update} />,
   }[aba];
 
   return (
@@ -1514,15 +1614,15 @@ export default function ComiteEventos() {
           </div>
           <p className="hidden lg:block text-sm pl-6 leading-snug" style={{ borderLeft: `1px solid ${S.linha}`, color: S.tintaSuave }}>Pessoas que conectam,<br />eventos que transformam.</p>
           <div className="flex items-center gap-3 flex-1 justify-end min-w-[260px]">
-            <BuscaGlobal state={state} valor={busca} setValor={setBusca} irPara={irPara} />
-            <Notificacoes state={state} abrirDemanda={(d) => { setAba("demandas"); abrirDemanda(d); }} abrirEvento={abrirEvento} />
-            <button onClick={trocarUsuario} title="Trocar nome" className="hidden sm:flex items-center gap-2 rounded-full pl-1 pr-3 py-1" style={{ background: S.branco, border: `1px solid ${S.linha}` }}>
+            <BuscaGlobal state={st} valor={busca} setValor={setBusca} irPara={irPara} />
+            <Notificacoes state={st} abrirDemanda={(d) => { setAba("demandas"); abrirDemanda(d); }} abrirEvento={abrirEvento} />
+            <button onClick={trocarUsuario} title="Trocar nome" className="flex items-center gap-2 rounded-full p-1 sm:pr-3 shrink-0" style={{ background: S.branco, border: `1px solid ${S.linha}` }}>
               <span className="w-[34px] h-[34px] rounded-full flex items-center justify-center shrink-0 overflow-hidden" style={{ background: S.laranjaClaro }}><MascoteRosto size={34} /></span>
-              <span className="text-left leading-tight">
-                <span className="block text-sm font-bold max-w-[150px] truncate" style={{ color: S.tinta }}>{state.usuario || "Definir nome"}</span>
+              <span className="hidden sm:block text-left leading-tight">
+                <span className="block text-sm font-bold max-w-[150px] truncate" style={{ color: S.tinta }}>{usuario || "Definir nome"}</span>
                 <span className="block text-[11px]" style={{ color: S.tintaSuave }}>Comitê de Eventos</span>
               </span>
-              <ChevronDown size={15} color={S.tintaSuave} />
+              <ChevronDown size={15} color={S.tintaSuave} className="hidden sm:block" />
             </button>
           </div>
         </div>
@@ -1551,7 +1651,8 @@ export default function ComiteEventos() {
         {salvando ? <><Loader2 size={13} className="animate-spin" /> salvando...</> : sincronizaNaNuvem ? <><Cloud size={13} /> Sincronizado na nuvem — todo o comitê vê as mesmas informações.</> : <><CloudOff size={13} /> Salvo apenas neste navegador. Configure o Supabase para compartilhar com o comitê.</>}
       </footer>
 
-      {modalEvento && <ModalEvento evento={modalEvento} membros={state.membros} onSalvar={salvarEvento} onExcluir={excluirEvento} onFechar={() => setModalEvento(null)} />}
+      {modalEvento && <ModalEvento evento={modalEvento} membros={state.membros} eventos={state.eventos} usuario={usuario} onSalvar={salvarEvento} onExcluir={excluirEvento} onFechar={() => setModalEvento(null)} />}
+      {pedirNome && <ModalIdentidade membros={state.membros} atual={usuario} onEscolher={escolherUsuario} onFechar={() => setPedirNome(false)} />}
       {modalDemanda && <ModalDemanda demanda={modalDemanda} membros={state.membros} eventos={state.eventos} onSalvar={salvarDemanda} onExcluir={excluirDemanda} onFechar={() => setModalDemanda(null)} />}
     </div>
   );
