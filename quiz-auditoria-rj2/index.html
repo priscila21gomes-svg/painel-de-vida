@@ -279,12 +279,13 @@ async function loadAdm(){
 function drawAdm(){
   const all=rows.filter(r=>fT==="Todos"||r.turno===fT).sort((a,b)=>b.ts-a.ts);
   const last={},cnt={};
-  all.forEach(r=>{const k=norm(r.nome)+"|"+r.turno;cnt[k]=(cnt[k]||0)+1;if(!last[k])last[k]=r});
+  all.forEach(r=>{const k=norm(r.nome)+"|"+r.turno;cnt[k]=(cnt[k]||0)+1;last[k]=r});
+  const firstIds=new Set(Object.values(last).map(r=>r.id)),res=r=>firstIds.has(r.id)?(r.pct>=80?'Aprovado':'Reciclagem'):'Refez';
   const ppl=Object.entries(last).map(([k,r])=>({...r,n:cnt[k]}));
   const avg=a=>a.length?Math.round(a.reduce((s,r)=>s+r.pct,0)/a.length):0;
   const rec=ppl.filter(r=>r.pct<80).sort((a,b)=>a.pct-b.pct);
   const apr=ppl.length-rec.length;
-  const byT=["T1","T2","T3"].map(t=>{const p=Object.values(last).filter(r=>r.turno===t);const all3=rows.filter(r=>r.turno===t);const lp={};all3.sort((a,b)=>b.ts-a.ts).forEach(r=>{const k=norm(r.nome);if(!lp[k])lp[k]=r});const P=Object.values(lp);return{t,n:P.length,m:avg(P),a:P.filter(r=>r.pct>=80).length,r:P.filter(r=>r.pct<80).length}});
+  const byT=["T1","T2","T3"].map(t=>{const p=Object.values(last).filter(r=>r.turno===t);const all3=rows.filter(r=>r.turno===t);const lp={};all3.sort((a,b)=>b.ts-a.ts).forEach(r=>{const k=norm(r.nome);lp[k]=r});const P=Object.values(lp);return{t,n:P.length,m:avg(P),a:P.filter(r=>r.pct>=80).length,r:P.filter(r=>r.pct<80).length}});
   const op=Q.map((q,i)=>{let e=0;const w={};ppl.forEach(r=>{const x=(r.erros||[]).find(z=>z.i===i);if(x){e++;w[x.e]=(w[x.e]||0)+1}});const top=Object.entries(w).sort((a,b)=>b[1]-a[1])[0];return{i,q,e,p:ppl.length?Math.round(e/ppl.length*100):0,top}}).sort((a,b)=>b.p-a.p||a.i-b.i);
   const chips=["Todos","T1","T2","T3"].map(t=>`<button class="chip${t===fT?' on':''}" data-t="${t}">${t==="Todos"?"Todos os turnos":t}</button>`).join('');
   $("admbody").innerHTML=`
@@ -300,20 +301,20 @@ function drawAdm(){
   <div class="scroll"><table><thead><tr><th>Turno</th><th class="n">Colaboradores</th><th class="n">Nota média</th><th class="n">Aprovados</th><th class="n">Reciclagem</th></tr></thead><tbody>
   ${byT.map(r=>`<tr><td><b>${r.t}</b></td><td class="n">${r.n}</td><td class="n">${r.n?r.m+'%':'–'}</td><td class="n">${r.a}</td><td class="n">${r.r}</td></tr>`).join('')}</tbody></table></div>
   <div class="shrow"><h3 class="sh">Selecionados para reciclagem (${rec.length})</h3>${rec.length?'<button class="btn gh sm" id="cpRec">Copiar lista</button>':''}</div>
-  <p class="note">Última tentativa de cada colaborador abaixo de 80%.</p>
+  <p class="note">Primeira tentativa de cada colaborador abaixo de 80%. Refazer o quiz não tira a pessoa da lista.</p>
   ${rec.length?`<div class="scroll"><table><thead><tr><th>Nome</th><th>Turno</th><th class="n">Nota</th><th>Data</th><th class="n">Tentativas</th><th>Errou</th></tr></thead><tbody>
   ${rec.map(r=>`<tr><td>${esc(r.nome)}</td><td>${esc(r.turno)}</td><td class="n bad">${r.pct}%</td><td>${fmt(r.ts)}</td><td class="n">${r.n}</td><td class="small">${(r.erros||[]).map(x=>esc((Q[x.i]||{}).t||'')).filter((v,i,a)=>a.indexOf(v)===i).join(', ')}</td></tr>`).join('')}</tbody></table></div>`:'<p>Ninguém para reciclagem neste filtro.</p>'}
   <h3 class="sh">Oportunidades: onde mais erram</h3>
-  <p class="note">% de colaboradores que erraram cada situação na última tentativa. Use para tirar as dúvidas com o time.</p>
+  <p class="note">% de colaboradores que erraram cada situação na primeira tentativa. Use para tirar as dúvidas com o time.</p>
   <div class="ops">${op.map(o=>`<div class="op"><div class="opt2"><span class="qn">${o.i+1}</span><div><div class="qt">${esc(o.q.q)}</div>${o.top?`<div class="small">Resposta errada mais escolhida: “${esc(o.top[0])}” (${o.top[1]})</div>`:''}</div><b class="pc">${o.p}%</b></div><div class="bar"><i style="width:${o.p}%"></i></div></div>`).join('')}</div>
   <div class="shrow"><h3 class="sh">Todas as respostas (${all.length})</h3>${all.length?'<button class="btn gh sm" id="cpCsv">Copiar planilha</button>':''}</div>
   ${all.length?`<div class="scroll"><table><thead><tr><th>Nome</th><th>Turno</th><th>Data</th><th class="n">Acertos</th><th class="n">Nota</th><th>Resultado</th><th></th></tr></thead><tbody>
-  ${all.map(r=>`<tr><td>${esc(r.nome)}</td><td>${esc(r.turno)}</td><td>${fmt(r.ts)}</td><td class="n">${r.acertos}/${r.total}</td><td class="n ${r.pct>=80?'okc':'bad'}">${r.pct}%</td><td>${r.pct>=80?'Aprovado':'Reciclagem'}</td><td><button class="lnk del" data-id="${esc(r.id)}">Apagar</button></td></tr>`).join('')}</tbody></table></div>`:''}
+  ${all.map(r=>`<tr><td>${esc(r.nome)}</td><td>${esc(r.turno)}</td><td>${fmt(r.ts)}</td><td class="n">${r.acertos}/${r.total}</td><td class="n ${r.pct>=80?'okc':'bad'}">${r.pct}%</td><td>${res(r)}</td><td><button class="lnk del" data-id="${esc(r.id)}">Apagar</button></td></tr>`).join('')}</tbody></table></div>`:''}
   <p class="note" id="amsg" aria-live="polite"></p>`;
   const cp=async(t,m)=>{try{await navigator.clipboard.writeText(t);$("amsg").textContent=m}catch(e){$("amsg").textContent='Não foi possível copiar.'}};
   $("admbody").querySelectorAll('.chip').forEach(b=>b.addEventListener('click',()=>{fT=b.dataset.t;drawAdm()}));
   if($("cpRec"))$("cpRec").addEventListener('click',()=>cp("Nome\tTurno\tNota\tData\n"+rec.map(r=>[r.nome,r.turno,r.pct+'%',fmt(r.ts)].join('\t')).join('\n'),'Lista copiada. Cole numa planilha ou mensagem.'));
-  if($("cpCsv"))$("cpCsv").addEventListener('click',()=>cp("Nome\tTurno\tData\tAcertos\tTotal\tNota\tResultado\tSituações erradas\n"+all.map(r=>[r.nome,r.turno,fmt(r.ts),r.acertos,r.total,r.pct+'%',r.pct>=80?'Aprovado':'Reciclagem',(r.erros||[]).map(x=>x.i+1).join(' ')].join('\t')).join('\n'),'Planilha copiada. Cole no Excel ou Google Sheets.'));
+  if($("cpCsv"))$("cpCsv").addEventListener('click',()=>cp("Nome\tTurno\tData\tAcertos\tTotal\tNota\tResultado\tSituações erradas\n"+all.map(r=>[r.nome,r.turno,fmt(r.ts),r.acertos,r.total,r.pct+'%',res(r),(r.erros||[]).map(x=>x.i+1).join(' ')].join('\t')).join('\n'),'Planilha copiada. Cole no Excel ou Google Sheets.'));
   $("admbody").querySelectorAll('.del').forEach(b=>b.addEventListener('click',async()=>{if(b.dataset.c!=='1'){b.dataset.c='1';b.textContent='Confirmar';return}b.disabled=true;try{await rpc('quiz_aud_apagar',{p_login:cred.l,p_senha:cred.s,p_id:b.dataset.id});await loadAdm()}catch(e){$("amsg").textContent='Não foi possível apagar.';b.disabled=false}}));
   $("rf").addEventListener('click',loadAdm);
 }
